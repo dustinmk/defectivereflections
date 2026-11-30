@@ -30,6 +30,10 @@ const redis_store = new RedisStore({
     prefix: "web:"
 });
 
+redis_client.on("error", err => {
+    console.error(err);
+})
+
 // TODO: secret generated in db, pass array of secrets to session
 app.use(session({
     store: redis_store,
