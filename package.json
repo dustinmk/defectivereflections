@@ -7,7 +7,7 @@
     "watch": "cross-env NODE_ENV=development webpack watch -c build/webpack.config.js",
     "docker": "docker compose -f docker-compose.dev.yml up",
     "build:server:build": "tsc -p tsconfig.server.json & resolve-tspaths -p tsconfig.server.json",
-    "build:server:copy": "copy-folder assets --ext=.glb dist/web/assets & shx cp config.json knexfile.js package.json migrations dist/",
+    "build:server:copy": "copy-folder assets --ext=.glb dist/web/assets & copy-folder migrations dist/migrations & shx cp -r config.json knexfile.js package.json dist/",
     "build:server:migrate": "knex --knexfile knexfile.js --migrations-directory migrations migrate:latest",
     "build:server": "npm run build:server:build & npm run build:server:copy",
     "build": "rimraf dist/server & rimraf dist/web & shx cp config.json knexfile.json dist/ & cross-env NODE_ENV=development webpack -c build/webpack.config.js",
