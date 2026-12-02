@@ -27,7 +27,7 @@ export class SmokeBackground {
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, frame_params.framebuffer);
 
-        gl.viewport(0, 0, frame_params.viewport.width, frame_params.viewport.height);
+        gl.viewport(0, 0, frame_params.viewport.width / 8.0, frame_params.viewport.height / 8.0);
 
         gl.enable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);

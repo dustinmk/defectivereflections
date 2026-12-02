@@ -317,9 +317,6 @@ export class Graphics {
         this.blit_quad.frame(frame_params, this.refract_base_texture);
         this.glass_text2.frame(frame_params, draw_queue.glass_text);
         
-        
         this.frame_index += 1;
     }
-
-    
 }

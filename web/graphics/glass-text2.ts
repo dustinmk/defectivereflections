@@ -297,7 +297,7 @@ export class GlassText2 {
                     const char_code = char.charCodeAt(0);
                     const glyph = glyph_map.get(char_code);
                     if (!glyph) {
-                        h_cursor += em[0];
+                        h_cursor += 0.25 * em[0];
                         continue;
                     }
 
@@ -366,7 +366,7 @@ export class GlassText2 {
                     const char_code = char.charCodeAt(0);
                     const glyph = glyph_map.get(char_code);
                     if (!glyph) {
-                        h_cursor += text_dir * em[0];
+                        h_cursor += text_dir * 0.25 * em[0];
                         continue;
                     }
 
