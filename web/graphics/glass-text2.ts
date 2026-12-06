@@ -106,7 +106,7 @@ export class GlassText2 {
             vs_source: sdf_composite_vs,
             fs_source: sdf_composite_fs,
             attrib: [],
-            uniform: ["mtsdf_tex", "scene_tex", "rect", "glyph_rects", "char_rects", "text_rects", "char_count", "time", "mouse_pos"]
+            uniform: ["mtsdf_tex", "scene_tex", "rect", "glyph_rects", "char_rects", "text_rects", "char_count", "time", "mouse_pos", "resolution"]
         });
 
         [this.sdf_framebuffer, this.sdf_framebuffer_tex, this.sdf_framebuffer_depth] = this.createSdfFramebuffer(viewport);
@@ -173,7 +173,8 @@ export class GlassText2 {
         
         gl.uniform1f(this.sdf_composite_program.uniforms.time, frame_params.now / 1000.0);
         gl.uniform4fv(this.sdf_composite_program.uniforms.glyph_rects, glyph_rects.flat(), 0, 0);
-        gl.uniform4fv(this.sdf_composite_program.uniforms.char_rects, char_rects.flat(), 0, 0);     
+        gl.uniform4fv(this.sdf_composite_program.uniforms.char_rects, char_rects.flat(), 0, 0);
+        gl.uniform2f(this.sdf_composite_program.uniforms.resolution, frame_params.viewport.width, frame_params.viewport.height);
 
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, char_count);
 
@@ -369,14 +370,14 @@ export function computeText(font_atlas: FontAtlas, text_instances: GlassTextInst
             
             for (let i = 0; i < text.length; i++) {
                 const char = text[i];
-                char_count += 1;
-
                 const char_code = char.charCodeAt(0);
                 const glyph = glyph_map.get(char_code);
                 if (!glyph) {
                     h_cursor += text_dir * 0.25 * em[0];
                     continue;
                 }
+
+                char_count += 1;
 
                 if (i > 0) {
                     const advance_map = kerning_map.get(text.charCodeAt(i - 1));

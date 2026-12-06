@@ -58,7 +58,7 @@ export class Camera {
     public frame(now: number) {
         //now = 0.0;
         const aspect = this.viewport.width / this.viewport.height;
-        this.eye_pos = vec3.fromValues(3.0 * Math.sin(0.1 * now / 1000.0), 2.0 / aspect, 3.0 * Math.cos(0.1 * now / 1000.0));
+        this.eye_pos = vec3.fromValues(3.0 * Math.sin(0.1 * now / 1000.0), Math.max(1.0, 2.0 / aspect), 3.0 * Math.cos(0.1 * now / 1000.0));
         this.look_pos = vec3.fromValues(0.0, 0.0, 0.0);
         this.eye_dir = vec3.sub(vec3.create(), this.look_pos, this.eye_pos);
         vec3.normalize(this.eye_dir, this.eye_dir);

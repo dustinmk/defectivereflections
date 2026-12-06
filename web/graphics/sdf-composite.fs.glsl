@@ -4,7 +4,7 @@ precision highp float;
 
 uniform sampler2D mtsdf_tex;
 uniform float time;
-
+uniform vec2 resolution;
 
 
 in vec2 uv;
@@ -20,7 +20,7 @@ void main() {
     vec2 glyph_uv = vec2(
         glyph_rect.x + (glyph_rect.z - glyph_rect.x) * uv.x,
         glyph_rect.y + (glyph_rect.w - glyph_rect.y) * uv.y);
-    float offset = cos(4.0 * 3.14159 *  position.x + 0.2 * time);
+    float offset = cos(2.0 * 3.14159 *  position.x * resolution.x / resolution.y + 0.2 * time);
     offset = offset * offset;
     offset = offset * offset;
     offset = offset * offset;

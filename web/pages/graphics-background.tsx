@@ -87,7 +87,8 @@ class GraphicsBackground {
         })
 
         document.body.addEventListener("click", evt => {
-            if ((evt.target as HTMLElement).closest(".app__content") && !(evt.target as HTMLElement).classList.contains("app__content")) {
+            // TODO: Filter out only buttons and content - add classes to .nav-menu > li
+            if ((evt.target as HTMLElement).closest(".nav-menu > li") || (evt.target as HTMLElement).closest(".app__content > div")) {
                 return;
             }
 
@@ -184,7 +185,7 @@ class GraphicsBackground {
                 
                 const height_ratio = calcHeight(asset.center) / calcHeight([0, 0, 0])
                 const em = 1.5 * height_ratio
-                const bottom_center = this.graphics.camera.toScreenPos([asset.center[0], asset.center[1] + 0.3, asset.center[2]]);
+                const bottom_center = this.graphics.camera.toScreenPos([asset.center[0], asset.center[1] + 0.1, asset.center[2]]);
                 const text_object: GlassTextInstance = {
                     lines: asset.label.map(label => ({text: label, invert: false})),
                     em,
