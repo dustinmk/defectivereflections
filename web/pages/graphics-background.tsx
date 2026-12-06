@@ -273,7 +273,7 @@ export default function() {
     }, [graphics_canvas.current])
 
     return <>
-        <canvas ref={graphics_canvas} style={{width: "100%", height: "100%", zIndex: -100, position: "fixed"}} />
+        <canvas ref={graphics_canvas} style={{width: "100%", height: "100%", zIndex: 0, position: "fixed"}} />
         <button
             style={{position: "absolute", zIndex: "10000"}}
             onClick={() => {
