@@ -1,5 +1,4 @@
 import React, { ErrorInfo } from "react";
-import { MathJaxContext } from "better-react-mathjax";
 import {
     createBrowserRouter,
     RouterProvider
@@ -8,13 +7,11 @@ import {
 import HomePage from "web/pages/home";
 import Error404Page from "web/pages/error404";
 import ContactPage from "web/pages/contact";
-import Admin from "web/pages/admin";
-import Documents from "web/pages/documents";
-import DocumentsEdit from "./pages/documents-edit";
+
 import { Modal } from "./components/modal";
 import { ArticlesPage } from "./pages/main-pages";
 import ArticleView from "./pages/article-view";
-import { CategoryPage, DocumentParamsPage, SectionPage, StatusPage } from "./pages/document-params";
+
 import { ApiError } from "./api/api";
 import LoginPage from "web/pages/login";
 
@@ -31,17 +28,10 @@ const router = createBrowserRouter([
             {path: "articles/:section/:category", element: <ArticlesPage />}
         ],
     },
-    {path: "admin", element: <Admin />, children: [
-        {path: "documents", element: <Documents />, children: [
-            {path: "edit", element: <DocumentsEdit />},
-            {path: "edit/:document_path", element: <DocumentsEdit />},
-        ]},
-        {path: "params", element: <DocumentParamsPage />, children: [
-            {path: "status", element: <StatusPage />},
-            {path: "sections", element: <SectionPage />},
-            {path: "categories", element: <CategoryPage />}
-        ]}
-    ]},
+    {   
+        path: "admin/*",
+        lazy: () => import(/* webpackChunkName: "admin" */ "web/pages/admin").then(m => ({ Component: m.default })),
+    },
 ])
 
 class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, {hasError: boolean}> {
@@ -71,9 +61,9 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, {hasErr
 }
 
 export default function() {
-    return <MathJaxContext>
+    return <>
         <Modal></Modal>
         <RouterProvider router={router} />
-    </MathJaxContext>;
+    </>;
 }
 

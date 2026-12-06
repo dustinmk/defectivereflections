@@ -1,12 +1,12 @@
 import React from "react";
 
-import rehypePrism from "rehype-prism-plus";
-import CodeEditor from "@uiw/react-textarea-code-editor";
+import "katex/dist/katex.min.css";
+
+import CodeEditor from "@uiw/react-textarea-code-editor/nohighlight";
 import Markdown from "react-markdown";
 import RemarkMathPlugin from "remark-math";
 import RehypeKatexPlugin from 'rehype-katex'
-import RehypeMathJaxPlugin from "rehype-mathjax";
-import RehypeHighlightPlugin from "rehype-highlight";
+import RehypePrismPlus from "rehype-prism-plus/common";
 import RehypeRawPlugin from "rehype-raw"
 
 import { Attachment } from "common/model";
@@ -21,7 +21,7 @@ export const MarkdownView = (props: {value: string, transform?: ((value: string)
             {toc.toString()}
             <Markdown
                 remarkPlugins={[RemarkMathPlugin]}
-                rehypePlugins={[RehypeMathJaxPlugin, RehypeHighlightPlugin, RehypeRawPlugin]}
+                rehypePlugins={[RehypeKatexPlugin, RehypePrismPlus, RehypeRawPlugin]}
                 remarkRehypeOptions={{allowDangerousHtml: true}}
                 skipHtml={false}
             >{props.transform === undefined ? props.value : props.transform(props.value)}
@@ -39,7 +39,7 @@ export const MarkdownEditor = (props: {value: string, onChange: (value: string) 
             <div>
                 <Markdown
                     remarkPlugins={[RemarkMathPlugin]}
-                    rehypePlugins={[RehypeMathJaxPlugin, RehypeHighlightPlugin]}
+                    rehypePlugins={[RehypeKatexPlugin, RehypePrismPlus]}
                 >{props.transform === undefined ? props.value : props.transform(props.value)}
                 </Markdown>
             </div>
@@ -56,7 +56,7 @@ export const MarkdownEditor = (props: {value: string, onChange: (value: string) 
             onChange={evt => props.onChange(evt.target.value)}
             padding={15}
             rehypePlugins={[
-                [rehypePrism, { ignoreMissing: true, showLineNumbers: true }]
+                [RehypePrismPlus, { ignoreMissing: true, showLineNumbers: true }]
             ]}
             style={{
                 fontSize: "1.0rem",

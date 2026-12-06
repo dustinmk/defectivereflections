@@ -1,16 +1,9 @@
 import { Attachment } from "common/model";
 import React from "react";
-import RemarkMathPlugin from "remark-math";
-import RehypeKatexPlugin from 'rehype-katex'
-import RehypeMathJaxPlugin from "rehype-mathjax";
-import RehypeHighlightPlugin from "rehype-highlight";
 import { useNavigate, useParams } from "react-router-dom";
 import { document_api } from "web/api/document_api";
 import { formatInputDate } from "web/util";
 import { useDocuments } from "web/stores/admin-document-store";
-import rehypePrism from "rehype-prism-plus";
-import CodeEditor from "@uiw/react-textarea-code-editor";
-import Markdown from "react-markdown";
 import { confirmModal } from "web/components/modal";
 import { MarkdownEditor, transformMarkdown } from "./markdown-view";
 

@@ -83,7 +83,8 @@ const common_config = {
     },
     plugins: [
         new MiniCssExtractPlugin({
-            filename: "index.[hash].css"
+            filename: "index.[contenthash].css",
+            chunkFilename: "[name].[contenthash].css"
         })
     ],
     externals: {
@@ -97,7 +98,8 @@ const web_config = {...common_config, ...{
     output: {
         path: path.resolve(root, "dist", "web"),
         publicPath: "/",
-        filename: "index.[hash].js"
+        filename: "index.[contenthash].js",
+        chunkFilename: "[name].[contenthash].js"
     },
     module: {
         rules: [...module_rules,
@@ -125,7 +127,10 @@ const web_config = {...common_config, ...{
         }),
         new CopyPlugin({
             patterns: [
-                { from: "assets/**/*", to: "" }
+                { from: "assets/**/*.glb", to: "" },
+                { from: "assets/**/*.png", to: "" },
+                { from: "assets/**/*.json", to: "" },
+                { from: "assets/**/*.webp", to: "" },
             ]
         }),
         new webpack.DefinePlugin({

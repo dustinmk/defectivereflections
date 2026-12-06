@@ -1,8 +1,12 @@
 import React from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, Route, Routes, useNavigate } from "react-router";
 import { NavLink } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useAuth } from "web/api/auth_api";
+
+import Documents from "web/pages/documents";
+import DocumentsEdit from "web/pages/documents-edit";
+import { CategoryPage, DocumentParamsPage, SectionPage, StatusPage } from "web/pages/document-params";
 
 export default function() {
     const navigate = useNavigate();
@@ -24,6 +28,16 @@ export default function() {
             <li><NavLink to="/admin/documents">Documents</NavLink></li>
             <li><NavLink to="/admin/params">Params</NavLink></li>
         </ul>
-        <Outlet />
+        <Routes>
+            <Route path="documents" element={<Documents />}>
+                <Route path="edit" element={<DocumentsEdit />} />
+                <Route path="edit/:document_path" element={<DocumentsEdit />} />
+            </Route>
+            <Route path="params" element={<DocumentParamsPage />}>
+                <Route path="status" element={<StatusPage />} />
+                <Route path="sections" element={<SectionPage />} />
+                <Route path="categories" element={<CategoryPage />} />
+            </Route>
+        </Routes>
     </div>
 }
