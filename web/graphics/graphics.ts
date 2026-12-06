@@ -2,11 +2,11 @@ import { mat4, vec4, vec3, mat3, vec2 } from "gl-matrix";
 import { ParticleField } from "./particle-field";
 import { GlassText } from "./glass-text";
 import { SmokeBackground } from "./smoke-background";
-import { createBlankTexture, createDepthTexture, createFramebuffer } from "./gl-util";
+import { createBlankTexture, createDepthTexture, createFramebuffer, createPNGTexture, loadJSONFile } from "./gl-util";
 import { GlassSphere } from "./glass-sphere";
 import { BlendQuad } from "./blend-quad";
 import { BlitQuad } from "./blit-quad";
-import { GlassText2, GlassTextInstance } from "./glass-text2";
+import { FontAtlas, GlassText2, GlassTextInstance } from "./glass-text2";
 
 export interface Viewport {
     width: number;
@@ -37,6 +37,7 @@ export interface GraphicsStage {
 export interface DrawQueue {
     mouse_pos: [number, number],
     particle_field: {assets: {path: string, scale: vec3, translate: vec3}[], highlighted_asset_index: number | null, mouse_ray: [vec3, vec3]},
+    font_atlas: FontAtlas | null,
     glass_text: GlassTextInstance[]
 }
 
@@ -146,6 +147,20 @@ export class Graphics {
             [this.scene_framebuffer, this.scene_texture] = this.createSceneFramebuffer(this.viewport);
             [this.refract_base_framebuffer, this.refract_base_texture, this.refract_base_depth] = this.createRefractBaseFramebuffer(this.viewport);
         })
+    }
+
+    public async createFontAtlas(atlas_path: string, image_path: string) {
+        const [png, font] = await Promise.all([
+            createPNGTexture(this.gl, "/assets/font.png"),
+            loadJSONFile("/assets/font.json")
+        ])
+        
+        return {
+            json_path: atlas_path,
+            image_path: image_path,
+            texture: png,
+            ...font
+        } as FontAtlas
     }
 
     private createParticleFramebuffer(viewport: Viewport) {
@@ -315,7 +330,7 @@ export class Graphics {
         frame_params.scene_texture = this.refract_base_texture;
         frame_params.framebuffer = null;
         this.blit_quad.frame(frame_params, this.refract_base_texture);
-        this.glass_text2.frame(frame_params, draw_queue.glass_text);
+        this.glass_text2.frame(frame_params, draw_queue.font_atlas, draw_queue.glass_text);
         
         this.frame_index += 1;
     }

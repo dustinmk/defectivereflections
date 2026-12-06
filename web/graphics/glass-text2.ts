@@ -32,7 +32,8 @@ interface Glyph {
     }
 }
 
-interface FontAtlas {
+
+export interface FontAtlasData {
     atlas: {
         type: "string",
         distanceRange: number;
@@ -65,6 +66,12 @@ interface FontAtlas {
     }[];
 }
 
+export interface FontAtlas extends FontAtlasData{
+    json_path: string;
+    image_path: string;
+    texture: WebGLTexture;
+}
+
 export interface TextLine {
     text: string
     invert: boolean
@@ -81,8 +88,6 @@ export interface GlassTextInstance {
 export class GlassText2 {
     private glass_text_program: ShaderProgram;
     private sdf_composite_program: ShaderProgram;
-    private mtsdf_tex: WebGLTexture;
-    private font_atlas: FontAtlas | null = null;
     private sdf_framebuffer: WebGLFramebuffer;
     private sdf_framebuffer_tex: WebGLTexture;
     private sdf_framebuffer_depth: WebGLTexture;
@@ -105,9 +110,6 @@ export class GlassText2 {
         });
 
         [this.sdf_framebuffer, this.sdf_framebuffer_tex, this.sdf_framebuffer_depth] = this.createSdfFramebuffer(viewport);
-
-        this.mtsdf_tex = createPNGTexture(this.gl, "/assets/font.png");
-        loadJSONFile("/assets/font.json").then(result => this.font_atlas = result);
     }
 
     public resize(viewport: Viewport) {
@@ -139,11 +141,14 @@ export class GlassText2 {
         return [sdf_framebuffer, sdf_framebuffer_tex, sdf_framebuffer_depth]
     }
 
-    public frame(frame_params: FrameParams, text_instances: GlassTextInstance[]) {
-    
+    public async frame(frame_params: FrameParams, font_atlas: FontAtlas | null, text_instances: GlassTextInstance[]) {
+        if (font_atlas === null) {
+            return;
+        }
+
         const gl = this.gl;
 
-        const {glyph_rects, char_rects, text_rects, char_count} = this.computeText(text_instances, frame_params.viewport);
+        const {glyph_rects, char_rects, text_rects, char_count} = computeText(font_atlas, text_instances, frame_params.viewport);
 
         this.sdf_composite_program.use();
 
@@ -163,7 +168,7 @@ export class GlassText2 {
         gl.blendFunc(gl.ONE, gl.ONE);
 
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, this.mtsdf_tex);
+        gl.bindTexture(gl.TEXTURE_2D, font_atlas.texture);
         gl.uniform1i(this.sdf_composite_program.uniforms.mtsdf_tex, 0);
         
         gl.uniform1f(this.sdf_composite_program.uniforms.time, frame_params.now / 1000.0);
@@ -234,205 +239,207 @@ export class GlassText2 {
 
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, text_rects.length);
     }
+}
 
-    private computeText(text_instances: GlassTextInstance[], viewport: Viewport): {
-        glyph_rects: number[][],
-        char_rects: number[][],
-        text_rects: number[][],
-        char_count: number
-    } {
-        if (!this.font_atlas) {
-            return {
-                glyph_rects: [],
-                char_rects: [],
-                text_rects: [],
-                char_count: 0
-            }
+export interface TextMetrics {
+    glyph_rects: number[][],
+    char_rects: number[][],
+    text_rects: number[][],
+    char_count: number
+}
+
+export function computeText(font_atlas: FontAtlas, text_instances: GlassTextInstance[], viewport: Viewport): TextMetrics {
+    if (!font_atlas) {
+        return {
+            glyph_rects: [],
+            char_rects: [],
+            text_rects: [],
+            char_count: 0
+        }
+    }
+
+    const glyph_rects: number[][] = [];
+    const char_rects: number[][] = [];
+    const text_rects: number[][] = [];
+    let max_height: number = 0;
+
+    const glyph_map = new Map<number, Glyph>();
+    for (const glyph of font_atlas.glyphs) {
+        glyph_map.set(glyph.unicode, glyph);
+        const height = glyph.planeBounds.top - glyph.planeBounds.bottom;
+        max_height = Math.max(max_height, height);
+    }
+
+    const kerning_map = new Map<number, Map<number, number>>();
+    for (const kerning of font_atlas.kerning) {
+        if (!kerning_map.has(kerning.unicode1)) {
+            kerning_map.set(kerning.unicode1, new Map());
         }
 
-        const glyph_rects: number[][] = [];
-        const char_rects: number[][] = [];
-        const text_rects: number[][] = [];
-        let max_height: number = 0;
+        const advance_map = kerning_map.get(kerning.unicode1);
+        advance_map?.set(kerning.unicode2, kerning.advance);
+    }
 
-        const glyph_map = new Map<number, Glyph>();
-        for (const glyph of this.font_atlas.glyphs) {
-            glyph_map.set(glyph.unicode, glyph);
-            const height = glyph.planeBounds.top - glyph.planeBounds.bottom;
-            max_height = Math.max(max_height, height);
-        }
+    let char_count = 0;
 
-        const kerning_map = new Map<number, Map<number, number>>();
-        for (const kerning of this.font_atlas.kerning) {
-            if (!kerning_map.has(kerning.unicode1)) {
-                kerning_map.set(kerning.unicode1, new Map());
-            }
+    for (const text_instance of text_instances) {
+        let h_cursor = 0;
+        let v_cursor = 0;
+        const em = [
+            text_instance.em * 16 / viewport.width,
+            text_instance.em * 16 / viewport.height / max_height
+            //text_instance.em / max_height,
+        ];
+        let line_widths: number[] = [];
+        let total_height = 0;
+        let total_width = 0;
 
-            const advance_map = kerning_map.get(kerning.unicode1);
-            advance_map?.set(kerning.unicode2, kerning.advance);
-        }
+        const text_lines = text_instance.lines;
 
-        let char_count = 0;
+        for (const line of text_lines) {
+            const text = line.text;
 
-        for (const text_instance of text_instances) {
-            let h_cursor = 0;
-            let v_cursor = 0;
-            const em = [
-                text_instance.em * 16 / viewport.width,
-                text_instance.em * 16 / viewport.height / max_height
-                //text_instance.em / max_height,
-            ];
-            let line_widths: number[] = [];
-            let total_height = 0;
-            let total_width = 0;
+            let line_width = 0;
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const char_code = char.charCodeAt(0);
+                const glyph = glyph_map.get(char_code);
+                if (!glyph) {
+                    h_cursor += 0.25 * em[0];
+                    continue;
+                }
 
-            const text_lines = text_instance.lines;
-
-            for (const line of text_lines) {
-                const text = line.text;
-
-                let line_width = 0;
-                for (let i = 0; i < text.length; i++) {
-                    const char = text[i];
-                    const char_code = char.charCodeAt(0);
-                    const glyph = glyph_map.get(char_code);
-                    if (!glyph) {
-                        h_cursor += 0.25 * em[0];
-                        continue;
-                    }
-
-                    if (i > 0) {
-                        const advance_map = kerning_map.get(text.charCodeAt(i - 1));
-                        if (advance_map !== undefined) {
-                            const advance = advance_map.get(text.charCodeAt(i));
-                            if (advance !== undefined) {
-                                h_cursor += em[0] * advance;
-                            }
+                if (i > 0) {
+                    const advance_map = kerning_map.get(text.charCodeAt(i - 1));
+                    if (advance_map !== undefined) {
+                        const advance = advance_map.get(text.charCodeAt(i));
+                        if (advance !== undefined) {
+                            h_cursor += em[0] * advance;
                         }
                     }
-
-                    const x = h_cursor + (em[0] * glyph.planeBounds.left);
-                    const w = (h_cursor + (em[0] * glyph.planeBounds.right)) - x;
-                    h_cursor += em[0] * glyph.advance;
-                    line_width = h_cursor;
                 }
-                line_widths.push(line_width);
-                total_width = Math.max(total_width, line_width);
-                v_cursor -= em[1] / max_height * (1 + this.font_atlas.metrics.lineHeight);
-                h_cursor = 0;
+
+                const x = h_cursor + (em[0] * glyph.planeBounds.left);
+                const w = (h_cursor + (em[0] * glyph.planeBounds.right)) - x;
+                h_cursor += em[0] * glyph.advance;
+                line_width = h_cursor;
+            }
+            line_widths.push(line_width);
+            total_width = Math.max(total_width, line_width);
+            v_cursor -= em[1] / max_height * (1 + font_atlas.metrics.lineHeight);
+            h_cursor = 0;
+        }
+
+        total_height = text_lines.length * (em[1] * max_height * (1 + font_atlas.metrics.lineHeight));
+
+        let top_left: vec2 = [0.0, 0.0];
+        if (text_instance.top_left) {
+            top_left = text_instance.top_left;
+        }
+        else if (text_instance.bottom_center) {
+            top_left = [
+                text_instance.bottom_center[0] - (total_width / 2.0),
+                text_instance.bottom_center[1] + total_height
+            ];
+        } else if (text_instance.bottom_left) {
+            top_left = [
+                text_instance.bottom_left[0],
+                text_instance.bottom_left[1] + total_height
+            ]
+        }
+
+        text_rects.push([top_left[0] - 0.005, top_left[1] - total_height - 0.005, total_width + 0.01, total_height + 0.01]);
+
+        h_cursor = top_left[0];
+        //v_cursor = top_left[1] - em[1] * max_height * (1 + this.font_atlas.metrics.lineHeight);
+        v_cursor = top_left[1] - em[1] * max_height * (1 + font_atlas.metrics.lineHeight);
+        for (let line_index = 0; line_index < text_lines.length; line_index++) {
+            const line = text_lines[line_index];
+            const text = line.text;
+            const line_width = line_widths[line_index];
+            const line_offset = (total_width - line_width) / 2.0;
+
+            if (!line.invert) {
+                h_cursor = top_left[0] + line_offset;
+            } else {
+                h_cursor = top_left[0] + total_width - line_offset
             }
 
-            total_height = text_lines.length * (em[1] * max_height * (1 + this.font_atlas.metrics.lineHeight));
+            const text_dir = line.invert ? -1.0 : 1.0;
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                char_count += 1;
 
-            let top_left: vec2 = [0.0, 0.0];
-            if (text_instance.top_left) {
-                top_left = text_instance.top_left;
-            }
-            else if (text_instance.bottom_center) {
-                top_left = [
-                    text_instance.bottom_center[0] - (total_width / 2.0),
-                    text_instance.bottom_center[1] + total_height
-                ];
-            } else if (text_instance.bottom_left) {
-                top_left = [
-                    text_instance.bottom_left[0],
-                    text_instance.bottom_left[1] + total_height
-                ]
-            }
+                const char_code = char.charCodeAt(0);
+                const glyph = glyph_map.get(char_code);
+                if (!glyph) {
+                    h_cursor += text_dir * 0.25 * em[0];
+                    continue;
+                }
 
-            text_rects.push([top_left[0] - 0.005, top_left[1] - total_height - 0.005, total_width + 0.01, total_height + 0.01]);
-
-            h_cursor = top_left[0];
-            //v_cursor = top_left[1] - em[1] * max_height * (1 + this.font_atlas.metrics.lineHeight);
-            v_cursor = top_left[1] - em[1] * max_height * (1 + this.font_atlas.metrics.lineHeight);
-            for (let line_index = 0; line_index < text_lines.length; line_index++) {
-                const line = text_lines[line_index];
-                const text = line.text;
-                const line_width = line_widths[line_index];
-                const line_offset = (total_width - line_width) / 2.0;
+                if (i > 0) {
+                    const advance_map = kerning_map.get(text.charCodeAt(i - 1));
+                    if (advance_map !== undefined) {
+                        const advance = advance_map.get(text.charCodeAt(i));
+                        if (advance !== undefined) {
+                            h_cursor += text_dir * em[0] * advance;
+                        }
+                    }
+                }
 
                 if (!line.invert) {
-                    h_cursor = top_left[0] + line_offset;
+                    const x = h_cursor + (em[0] * glyph.planeBounds.left);
+                    const y = v_cursor + (em[1] * glyph.planeBounds.bottom);
+                    const w = ((h_cursor + (em[0] * glyph.planeBounds.right)) - x);
+                    const h = (v_cursor + (em[1] * glyph.planeBounds.top)) - y;
+                    char_rects.push([
+                        x,
+                        y,
+                        w,
+                        h,
+                    ]);
                 } else {
-                    h_cursor = top_left[0] + total_width - line_offset
+                    const x = h_cursor - (em[0] * glyph.planeBounds.left);
+                    const y = v_cursor + (em[1] * glyph.planeBounds.bottom);
+                    const w = (h_cursor - (em[0] * glyph.planeBounds.right)) - x;
+                    const h = (v_cursor + (em[1] * glyph.planeBounds.top)) - y;
+                    char_rects.push([
+                        x,
+                        y,
+                        w,
+                        h,
+                    ]);
                 }
 
-                const text_dir = line.invert ? -1.0 : 1.0;
-                
-                for (let i = 0; i < text.length; i++) {
-                    const char = text[i];
-                    char_count += 1;
+                h_cursor += text_dir * em[0] * glyph.advance;
 
-                    const char_code = char.charCodeAt(0);
-                    const glyph = glyph_map.get(char_code);
-                    if (!glyph) {
-                        h_cursor += text_dir * 0.25 * em[0];
-                        continue;
-                    }
-
-                    if (i > 0) {
-                        const advance_map = kerning_map.get(text.charCodeAt(i - 1));
-                        if (advance_map !== undefined) {
-                            const advance = advance_map.get(text.charCodeAt(i));
-                            if (advance !== undefined) {
-                                h_cursor += text_dir * em[0] * advance;
-                            }
-                        }
-                    }
-
-                    if (!line.invert) {
-                        const x = h_cursor + (em[0] * glyph.planeBounds.left);
-                        const y = v_cursor + (em[1] * glyph.planeBounds.bottom);
-                        const w = ((h_cursor + (em[0] * glyph.planeBounds.right)) - x);
-                        const h = (v_cursor + (em[1] * glyph.planeBounds.top)) - y;
-                        char_rects.push([
-                            x,
-                            y,
-                            w,
-                            h,
-                        ]);
-                    } else {
-                        const x = h_cursor - (em[0] * glyph.planeBounds.left);
-                        const y = v_cursor + (em[1] * glyph.planeBounds.bottom);
-                        const w = (h_cursor - (em[0] * glyph.planeBounds.right)) - x;
-                        const h = (v_cursor + (em[1] * glyph.planeBounds.top)) - y;
-                        char_rects.push([
-                            x,
-                            y,
-                            w,
-                            h,
-                        ]);
-                    }
-
-                    h_cursor += text_dir * em[0] * glyph.advance;
-
-                    if (!line.invert) {
-                        glyph_rects.push([
-                            glyph.atlasBounds.left / this.font_atlas.atlas.width,
-                            1.0 - glyph.atlasBounds.bottom / this.font_atlas.atlas.height,
-                            glyph.atlasBounds.right / this.font_atlas.atlas.width,
-                            1.0 - glyph.atlasBounds.top / this.font_atlas.atlas.height,
-                        ]);
-                    } else {
-                        glyph_rects.push([
-                            glyph.atlasBounds.left / this.font_atlas.atlas.width,
-                            1.0 - glyph.atlasBounds.top / this.font_atlas.atlas.height,
-                            glyph.atlasBounds.right / this.font_atlas.atlas.width,
-                            1.0 - glyph.atlasBounds.bottom / this.font_atlas.atlas.height
-                        ]);
-                    }
+                if (!line.invert) {
+                    glyph_rects.push([
+                        glyph.atlasBounds.left / font_atlas.atlas.width,
+                        1.0 - glyph.atlasBounds.bottom / font_atlas.atlas.height,
+                        glyph.atlasBounds.right / font_atlas.atlas.width,
+                        1.0 - glyph.atlasBounds.top / font_atlas.atlas.height,
+                    ]);
+                } else {
+                    glyph_rects.push([
+                        glyph.atlasBounds.left / font_atlas.atlas.width,
+                        1.0 - glyph.atlasBounds.top / font_atlas.atlas.height,
+                        glyph.atlasBounds.right / font_atlas.atlas.width,
+                        1.0 - glyph.atlasBounds.bottom / font_atlas.atlas.height
+                    ]);
                 }
-
-                v_cursor -= em[1] * (1 + this.font_atlas.metrics.lineHeight);
-                h_cursor = 0;
             }
-        }
 
-        return {
-            glyph_rects,
-            char_rects,
-            text_rects,
-            char_count
+            v_cursor -= em[1] * (1 + font_atlas.metrics.lineHeight);
+            h_cursor = 0;
         }
+    }
+
+    return {
+        glyph_rects,
+        char_rects,
+        text_rects,
+        char_count
     }
 }

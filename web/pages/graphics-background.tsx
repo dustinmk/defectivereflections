@@ -1,6 +1,7 @@
 import { vec2, vec3 } from "gl-matrix";
 import React from "react";
 import { useNavigate } from "react-router";
+import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/glass-text2";
 import { Graphics } from "web/graphics/graphics";
 
 const link_assets = [
@@ -30,12 +31,21 @@ class GraphicsBackground {
     private halt = false;
     private current_logo_text = ["defective", "reflections"];
     private base_logo_text = ["defective", "reflections"];
+    private font_atlas: FontAtlas | null = null;
+    private text_boxes: Array<{
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number
+    }> = [];
 
     public constructor(
         private canvas: HTMLCanvasElement,
         private navigate: (path: string) => void
     ) {
         this.graphics = new Graphics(canvas);
+        this.graphics.createFontAtlas("assets/font.json", "assets/font.png")
+            .then(atlas => this.font_atlas = atlas)
 
         document.body.addEventListener("mousemove", evt => {
             this.mouse_pos = [
@@ -84,6 +94,11 @@ class GraphicsBackground {
             if ((evt.target as HTMLElement).closest(".admin")) {
                 return;
             }
+
+            const i = this.mouseIntersectsText();
+            if (i !== null) {
+                navigate(link_assets[i].link);
+            }
             
             for (const path of [center_asset, ...link_assets]) {
                 if (this.mouseIntersects(path.center, path.scale)) {
@@ -93,6 +108,22 @@ class GraphicsBackground {
         })
 
         window.requestAnimationFrame(() => this.frame());
+    }
+
+    private mouseIntersectsText() {
+        // TODO: Handle depth
+        for (let i = 0; i < this.text_boxes.length && i < link_assets.length; i++) {
+            const text_box = this.text_boxes[i];
+            if (this.mouse_pos[0] >= text_box.x0
+                && this.mouse_pos[0] <= text_box.x1
+                && this.mouse_pos[1] >= text_box.y0
+                && this.mouse_pos[1] <= text_box.y1
+            ) {
+                return i;
+            }
+        }
+
+        return null
     }
 
     private mouseIntersects(center: vec3, radius: number) {
@@ -118,7 +149,7 @@ class GraphicsBackground {
             asset_index += 1;
         }
 
-        if (intersect || this.mouseIntersects(center_asset.center, center_asset.scale)) {
+        if (intersect || this.mouseIntersects(center_asset.center, center_asset.scale) || this.mouseIntersectsText() !== null) {
             document.body.style.cursor = "pointer";
         } else {
             document.body.style.cursor = "auto";
@@ -135,7 +166,55 @@ class GraphicsBackground {
             this.current_logo_text = [...this.base_logo_text]
         }
 
+        const text_objects: GlassTextInstance[] = [];
+
+        const calcHeight = (pos: vec3) => {
+            const world_bottom = vec3.add(vec3.create(), pos, vec3.fromValues(0.0, 0.0, 0.0));
+            const world_top = vec3.add(vec3.create(), pos, vec3.fromValues(0.0, 0.05, 0.0));
+            const bottom_center = this.graphics.camera.toScreenPos(world_bottom);
+            const top_center = this.graphics.camera.toScreenPos(world_top);
+            return top_center[1] - bottom_center[1];
+        }
+
+        if (this.font_atlas !== null) {
+            this.text_boxes = [];
+            
+            for (let i = 0; i < link_assets.length; i++) {
+                const asset = link_assets[i];
+                
+                const height_ratio = calcHeight(asset.center) / calcHeight([0, 0, 0])
+                const em = 1.5 * height_ratio
+                const bottom_center = this.graphics.camera.toScreenPos([asset.center[0], asset.center[1] + 0.3, asset.center[2]]);
+                const text_object: GlassTextInstance = {
+                    lines: asset.label.map(label => ({text: label, invert: false})),
+                    em,
+                    bottom_center: [0.5 * (bottom_center[0] + 1.0), 0.5 * (bottom_center[1] + 1.0)]
+                };
+
+                text_objects.push(text_object);
+
+                const metrics = computeText(this.font_atlas, [text_object], this.graphics.viewport);
+                const extent = {
+                    x0: Infinity, x1: 0, y0: Infinity, y1: 0
+                }
+                for (const rect of metrics.text_rects) {
+                    const [left, top, width, height] = rect;
+                    extent.x0 = Math.min(extent.x0, left);
+                    extent.x1 = Math.max(extent.x1, left + width);
+                    extent.y0 = Math.min(extent.y0, top);
+                    extent.y1 = Math.max(extent.y1, top + height);
+                }
+                this.text_boxes.push({
+                    x0: extent.x0 * 2 - 1,
+                    x1: extent.x1 * 2 - 1,
+                    y0: extent.y0 * 2 - 1,
+                    y1: extent.y1 * 2 - 1,
+                });
+            }
+        }
+
         this.graphics.frame({
+            font_atlas: this.font_atlas,
             mouse_pos: this.mouse_pos,
             particle_field: {
                 assets: [
@@ -158,23 +237,7 @@ class GraphicsBackground {
                     em: 4.0,
                     bottom_left: [0.01, 0.01]
                 },
-                ...link_assets.map(asset => {
-                    const calcHeight = (pos: vec3) => {
-                        const world_bottom = vec3.add(vec3.create(), pos, vec3.fromValues(0.0, 0.0, 0.0));
-                        const world_top = vec3.add(vec3.create(), pos, vec3.fromValues(0.0, 0.05, 0.0));
-                        const bottom_center = this.graphics.camera.toScreenPos(world_bottom);
-                        const top_center = this.graphics.camera.toScreenPos(world_top);
-                        return top_center[1] - bottom_center[1];
-                    }
-                    const height_ratio = calcHeight(asset.center) / calcHeight([0, 0, 0])
-                    const em = 1.5 * height_ratio
-                    const bottom_center = this.graphics.camera.toScreenPos([asset.center[0], asset.center[1] + 0.3, asset.center[2]]);
-                    return {
-                        lines: asset.label.map(label => ({text: label, invert: false})),
-                        em,
-                        bottom_center: [0.5 * (bottom_center[0] + 1.0), 0.5 * (bottom_center[1] + 1.0)]
-                    }
-                })
+                ...text_objects
             ]
         });
 
