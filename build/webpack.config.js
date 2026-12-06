@@ -129,7 +129,7 @@ const web_config = {...common_config, ...{
             ]
         }),
         new webpack.DefinePlugin({
-            PRODUCTION: JSON.stringify(production)
+            __PRODUCTION__: JSON.stringify(production)
         })
     ]],
     devServer: {
@@ -173,7 +173,7 @@ const server_config = {...common_config, ...{
             ]
         }),
         new webpack.DefinePlugin({
-            PRODUCTION: JSON.stringify(production)
+            __PRODUCTION__: JSON.stringify(production)
         })
     ]],
 }}
