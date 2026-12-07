@@ -9,7 +9,7 @@ module.exports = ({htmlWebpackPlugin, webpackConfig}) => {
     <title>defectivereflections</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="darkreader-lock">
-    ${process.env.NODE_ENV !== "production" && spector}
+    ${process.env.NODE_ENV !== "production" ? spector : ""}
 </head>
 <body>
     ${htmlWebpackPlugin.tags.bodyTags}

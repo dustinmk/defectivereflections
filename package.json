@@ -69,6 +69,7 @@
   "devDependencies": {
     "@uiw/react-textarea-code-editor": "^3.1.1",
     "better-react-mathjax": "^3.0.3",
+    "compression-webpack-plugin": "^12.0.0",
     "copy-folder": "^1.0.10",
     "copy-folder-util": "^1.2.3",
     "copy-webpack-plugin": "^14.0.0",

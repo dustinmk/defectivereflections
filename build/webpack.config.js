@@ -3,10 +3,14 @@ const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
+const zlib = require("zlib");
+const CompressionPlugin = require("compression-webpack-plugin");
 const web_template = require("../web/index.html");
 
 const production = process.env.NODE_ENV === "production"
 const root = path.resolve(__dirname, "..");
+
+const compressible = /\.(js|css|html|svg|json|glb|ttf|eot)$/;
 
 const postcss_options = {
     postcssOptions: {
@@ -136,7 +140,24 @@ const web_config = {...common_config, ...{
         new webpack.DefinePlugin({
             __PRODUCTION__: JSON.stringify(production)
         })
-    ]],
+    ], ...(production ? [
+        new CompressionPlugin({
+            filename: "[path][base].gz",
+            algorithm: "gzip",
+            test: compressible,
+            compressionOptions: { level: 9 },
+            threshold: 1024,
+            minRatio: 0.8,
+        }),
+        new CompressionPlugin({
+            filename: "[path][base].br",
+            algorithm: "brotliCompress",
+            test: compressible,
+            compressionOptions: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } },
+            threshold: 1024,
+            minRatio: 0.8,
+        }),
+    ] : [])],
     devServer: {
         static: {
           directory: path.join(__dirname, "..", "dist"),
