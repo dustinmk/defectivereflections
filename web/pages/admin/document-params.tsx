@@ -1,7 +1,7 @@
 import { Category, Section, Status } from "common/model";
 import React, { Ref } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useDocuments } from "web/stores/admin-document-store";
+import { useAdminDocuments } from "web/stores/admin-document-store";
 import { formatDateTime } from "web/util";
 
 export function DocumentParamsPage() {
@@ -24,7 +24,7 @@ export function DocumentParamsPage() {
 }
 
 export function StatusPage() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
 
     React.useEffect(() => {
         doc_store.fetchMeta();
@@ -43,7 +43,7 @@ export function StatusPage() {
 }
 
 function AddStatusElement() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState("");
     const [display_name, setDisplayName] = React.useState("");
 
@@ -55,7 +55,7 @@ function AddStatusElement() {
 }
 
 function StatusElement({status}: {status: Status}) {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState(status.name);
     const [display_name, setDisplayName] = React.useState(status.display_name);
 
@@ -70,7 +70,7 @@ function StatusElement({status}: {status: Status}) {
 }
 
 export function SectionPage() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
 
     React.useEffect(() => {
         doc_store.fetchMeta();
@@ -89,7 +89,7 @@ export function SectionPage() {
 }
 
 function AddSectionElement() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState("");
     const [display_name, setDisplayName] = React.useState("");
 
@@ -101,7 +101,7 @@ function AddSectionElement() {
 }
 
 function SectionElement({section}: {section: Section}) {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState(section.name);
     const [display_name, setDisplayName] = React.useState(section.display_name);
 
@@ -116,7 +116,7 @@ function SectionElement({section}: {section: Section}) {
 }
 
 export function CategoryPage() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
 
     React.useEffect(() => {
         doc_store.fetchMeta();
@@ -135,7 +135,7 @@ export function CategoryPage() {
 }
 
 function AddCategoryElement() {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState("");
 
     return <div>
@@ -145,7 +145,7 @@ function AddCategoryElement() {
 }
 
 function CategoryElement({category}: {category: Category}) {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState(category.name);
 
     const [edit, ref] = useFocus<HTMLDivElement>(() => doc_store.updateCategory(category.id, name, null), [name]);

@@ -3,14 +3,14 @@ import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { document_api } from "web/api/document_api";
 import { formatInputDate } from "web/util";
-import { useDocuments } from "web/stores/admin-document-store";
+import { useAdminDocuments } from "web/stores/admin-document-store";
 import { confirmModal } from "web/components/modal";
-import { MarkdownEditor, transformMarkdown } from "./markdown-view";
+import { MarkdownEditor, transformMarkdown } from "web/components/markdown-view";
 
 export default function() {
     const params = useParams<{document_path: string}>();
     const navigate = useNavigate();
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
 
     const [new_category, setNewCategory] = React.useState<number | null>(null);
 
@@ -223,7 +223,7 @@ export default function() {
 
 
 const UploadAttachment = () => {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [name, setName] = React.useState("");
     const [file, setFile] = React.useState<File | null>(null);
 
@@ -252,7 +252,7 @@ const UploadAttachment = () => {
 }
 
 const AttachmentItem = (props: {attachment: Attachment}) => {
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [do_edit, setDoEdit] = React.useState(false);
     const elem_ref = React.useRef<HTMLSpanElement>(null);
 

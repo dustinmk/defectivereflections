@@ -1,15 +1,12 @@
 import React from "react";
-import { document_api } from "web/api/document_api";
-import { public_api } from "web/api/public_api";
-import { useDocuments } from "web/stores/admin-document-store";
 import { Category, Document, Section, SORT_OPTIONS as SORT_OPTIONS, SortMethod, Status } from "common/model";
 import { Outlet, useParams } from "react-router";
 import { Link } from "react-router-dom";
-import { meta_api } from "web/api/meta_api";
 import { Chooser } from "web/components/chooser";
+import { usePublicDocuments } from "web/stores/public-document-store";
 
 export default function() {
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
     const params = useParams() as {section: string | undefined, category: string | undefined}
     const [filter_section, setFilterSection] = React.useState<Section | null | undefined>(undefined);
     const [filter_category, setFilterCategory] = React.useState<Category | null | undefined>(undefined);
@@ -68,7 +65,7 @@ function ArticleSelect({
     setFilterCategory: React.Dispatch<React.SetStateAction<Category | null>>
 }) {
 
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
     const [filter_status, setFilterStatus] = React.useState<Status | null>(null);
     const [sort_method, setSortMethod] = React.useState<SortMethod | null>(null);
 
@@ -157,7 +154,7 @@ function ArticleSelect({
 }
 
 function SectionGroup({section_id, category_map}: {section_id: number, category_map: Map<number, Document[]>}) {
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
 
     const section = doc_store.section_list.get(section_id);
 
@@ -193,7 +190,7 @@ function SectionGroup({section_id, category_map}: {section_id: number, category_
 }
 
 function DocumentItem({document}: {document: Document}) {
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
 
     const document_version = document.versions.find(version => version.id === document.primary_document_version_id);
     const status = document_version ? doc_store.status_list.get(document_version.status_id) : null;

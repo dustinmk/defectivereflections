@@ -13,7 +13,7 @@ import { ArticlesPage } from "./pages/main-pages";
 import ArticleView from "./pages/article-view";
 
 import { ApiError } from "./api/api";
-import LoginPage from "web/pages/login";
+import LoginPage from "web/pages/admin/login";
 
 const router = createBrowserRouter([
     {
@@ -30,7 +30,7 @@ const router = createBrowserRouter([
     },
     {   
         path: "admin/*",
-        lazy: () => import(/* webpackChunkName: "admin" */ "web/pages/admin").then(m => ({ Component: m.default })),
+        lazy: () => import(/* webpackChunkName: "admin" */ "web/pages/admin/admin").then(m => ({ Component: m.default })),
     },
 ])
 

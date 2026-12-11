@@ -1,7 +1,6 @@
 import React from "react";
-import { Outlet } from "react-router";
 import { Link } from "react-router-dom";
-import { useDocuments } from "web/stores/admin-document-store";
+import { usePublicDocuments } from "web/stores/public-document-store";
 
 interface MenuItemData {
     name: string;
@@ -14,7 +13,7 @@ const menu_paths: MenuItemData[] = [
 ]
 
 export default function() {
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
         
     React.useEffect(() => {
         doc_store.fetchDocuments();

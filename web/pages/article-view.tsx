@@ -2,7 +2,7 @@ import { Attachment, Document, DocumentVersion, Section, Status } from "common/m
 import React from "react";
 import { useParams } from "react-router";
 import { public_api, PublicDocument } from "web/api/public_api";
-import { MarkdownView, transformMarkdown } from "./markdown-view";
+import { MarkdownView, transformMarkdown } from "web/components/markdown-view";
 
 export default function() {
     const params = useParams<{document_path: string}>();

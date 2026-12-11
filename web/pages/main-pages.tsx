@@ -1,9 +1,9 @@
 import React from "react";
 import ArticleSelect from "./article-select";
-import { useDocuments } from "web/stores/admin-document-store";
+import { usePublicDocuments } from "web/stores/public-document-store";
 
 export function ArticlesPage() {
-    const doc_store = useDocuments();
+    const doc_store = usePublicDocuments();
 
     React.useEffect(() => {
         doc_store.fetchMeta();

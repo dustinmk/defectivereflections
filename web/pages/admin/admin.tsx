@@ -4,9 +4,9 @@ import { NavLink } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useAuth } from "web/api/auth_api";
 
-import Documents from "web/pages/documents";
-import DocumentsEdit from "web/pages/documents-edit";
-import { CategoryPage, DocumentParamsPage, SectionPage, StatusPage } from "web/pages/document-params";
+import Documents from "web/pages/admin/documents";
+import DocumentsEdit from "web/pages/admin/documents-edit";
+import { CategoryPage, DocumentParamsPage, SectionPage, StatusPage } from "web/pages/admin/document-params";
 
 export default function() {
     const navigate = useNavigate();

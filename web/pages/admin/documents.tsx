@@ -2,12 +2,12 @@ import { Category, Section, SORT_OPTIONS, SortMethod, Status } from "common/mode
 import React from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Chooser } from "web/components/chooser";
-import { useDocuments } from "web/stores/admin-document-store";
+import { useAdminDocuments } from "web/stores/admin-document-store";
 import { formatDateTime } from "web/util";
 
 export default function() {
     const navigate = useNavigate();
-    const doc_store = useDocuments();
+    const doc_store = useAdminDocuments();
     const [category, setCategory] = React.useState<Category | null>(null);
     const [section, setSection] = React.useState<Section | null>(null);
     const [status, setStatus] = React.useState<Status | null>(null);
