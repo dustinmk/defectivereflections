@@ -38,9 +38,21 @@ app.get("*", async (req, res) => {
     let has_error = false;
     const { pipe } = renderToPipeableStream(<>
         <meta_store.Provider injected_state={{
-            status_list: new Map<number, Status>([[1, {id: 1, name: "status 1", display_name: "Status 1"}]]),
-            section_list: new Map<number, Section>(),
-            category_list: new Map<number, Category>(),
+            status_list: new Map<number, Status>([
+                [1, {id: 1, name: "draft", display_name: "Draft"}],
+                [2, {id: 2, name: "published", display_name: "Published"}],
+                [3, {id: 3, name: "archived", display_name: "Archived"}],
+            ]),
+            section_list: new Map<number, Section>([
+                [1, {id: 1, parent_id: 0, name: "writing", display_name: "Writing"}],
+                [2, {id: 2, parent_id: 1, name: "essays", display_name: "Essays"}],
+                [3, {id: 3, parent_id: 1, name: "fiction", display_name: "Fiction"}],
+            ]),
+            category_list: new Map<number, Category>([
+                [1, {id: 1, parent_id: null, name: "Technology"}],
+                [2, {id: 2, parent_id: 1, name: "Graphics"}],
+                [3, {id: 3, parent_id: null, name: "Philosophy"}],
+            ]),
         }}>
         <selected_document_store.Provider>
         <document_list_store.Provider>
