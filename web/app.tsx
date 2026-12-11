@@ -17,10 +17,14 @@ import ArticleView from "./pages/article-view";
 
 import { ApiError } from "./api/api";
 import LoginPage from "web/pages/admin/login";
-import { createPublicDocumentsStore, DocumentState, public_init_state, PublicDocumentsType } from "./stores/public-document-store";
 import { useStore } from "zustand";
+import { Immer, produce, WritableDraft } from "immer";
+import { Category, EMPTY_DOCUMENT, EMPTY_DOCUMENT_VERSION, Section, Status } from "common/model";
+import { meta_api } from "./api/meta_api";
+import { document_api } from "./api/document_api";
+import { document_list_store, meta_store, selected_document_store } from "./stores/public-document-store";
 
-export const createRoutes = (doc_store: PublicDocumentsType) => { 
+export const createRoutes = () => { 
     return [
         {
             path: "/",
@@ -30,7 +34,7 @@ export const createRoutes = (doc_store: PublicDocumentsType) => {
                 {path: "login", element: <LoginPage />},
                 {path: "articles", element: <ArticlesPage />, children: [
                     {path: ":document_path", element: <ArticleView />},
-                ], loader: () => doc_store.fetchMeta() },
+                ]},
                 {path: "articles/:section/:category", element: <ArticlesPage  />}
             ],
         },
@@ -69,29 +73,20 @@ class ErrorBoundary extends React.Component<ErrorProps, {hasError: boolean}> {
     }
 }
 
-export const DocumentContext = React.createContext<ReturnType<typeof createPublicDocumentsStore> | null>(null);
 
-export function DocumentContextProvider({ init_state, children }: {init_state: DocumentState, children: React.ReactNode }) {
-    const [store] = React.useState(() => createPublicDocumentsStore(init_state));
-    return <DocumentContext.Provider value={store}>{children}</DocumentContext.Provider>
-}
-
-export function usePublicDocumentStore<T>(selector: (state: PublicDocumentsType) => T): T {
-    const store = useContext(DocumentContext);
-    if (!store) {
-        throw new Error("usePublicDocumentStore must be used within DocumentStoreProvider");
-    }
-    return useStore(store, selector);
-}
 
 export const App = ({router}: {router: ReturnType<typeof createBrowserRouter>}) => {
     return <>
-    <DocumentContextProvider init_state={public_init_state}>
-        <ErrorBoundary router={router}>
-            <Modal></Modal>
-            <RouterProvider router={router} />
-        </ErrorBoundary>
-    </DocumentContextProvider>
+        <meta_store.Provider>
+        <selected_document_store.Provider>
+        <document_list_store.Provider>
+            <ErrorBoundary router={router}>
+                <Modal></Modal>
+                <RouterProvider router={router} />
+            </ErrorBoundary>
+        </document_list_store.Provider>
+        </selected_document_store.Provider>
+        </meta_store.Provider>
     </>;
 }
 

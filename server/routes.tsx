@@ -8,10 +8,11 @@ import { renderToPipeableStream, renderToString } from "react-dom/server";
 import fs from "fs";
 import { PassThrough } from "stream";
 import path from "path";
-import { public_init_state, publicDocumentActions } from "web/stores/public-document-store";
+import { document_list_store, meta_store, selected_document_store } from "web/stores/public-document-store";
+import { Category, Section, Status } from "common/model";
 
 const root_template = fs.readFileSync("web/index.html").toString("utf8");
-const handler = createStaticHandler(createRoutes({...public_init_state, ...publicDocumentActions(() => {})}));
+const handler = createStaticHandler(createRoutes());
 
 app.use(express.static(path.resolve(process.cwd(), "web"), { index: false }));
 
@@ -35,8 +36,20 @@ app.get("*", async (req, res) => {
     const router = createStaticRouter(handler.dataRoutes, context);
 
     let has_error = false;
-    const { pipe } = renderToPipeableStream(
-        <StaticRouterProvider router={router} context={context} />, {
+    const { pipe } = renderToPipeableStream(<>
+        <meta_store.Provider injected_state={{
+            status_list: new Map<number, Status>([[1, {id: 1, name: "status 1", display_name: "Status 1"}]]),
+            section_list: new Map<number, Section>(),
+            category_list: new Map<number, Category>(),
+        }}>
+        <selected_document_store.Provider>
+        <document_list_store.Provider>
+            <StaticRouterProvider router={router} context={context} />
+        </document_list_store.Provider>
+        </selected_document_store.Provider>
+        </meta_store.Provider>
+    </>,
+        {
             onShellReady() {
                 res.status(has_error ? 500 : context.statusCode);
                 res.setHeader('content-type', 'text/html');
@@ -55,7 +68,5 @@ app.get("*", async (req, res) => {
                 console.error(err);
             }
         }
-    )
-
-    const response = root_template.slice().replace(r, () => `^(.*<body>)(\s*)(</body>)$`);
+    );
 });
