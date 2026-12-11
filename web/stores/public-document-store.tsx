@@ -43,13 +43,13 @@ export const meta_store = createStore({
 }, update => ({
     fetchMeta: async (section_id?: number | string | null, status_id?: number | string | null, category_id?: number | string | null) => {
         const status_result = await meta_api.fetch_status_list(section_id || null, category_id || null)
-        update(s => s.status_list = new Map<number, Status>(status_result.map(status => [status.id, status])));
+        update(s => {s.status_list = new Map<number, Status>(status_result.map(status => [status.id, status]))});
 
         const section_result = await meta_api.fetch_section_list(status_id || null, category_id || null)
-        update(s => s.section_list = new Map<number, Section>(section_result.map(section => [section.id, section])));
+        update(s => {s.section_list = new Map<number, Section>(section_result.map(section => [section.id, section]))});
 
         const category_result = await meta_api.fetch_category_list(status_id || null, section_id || null)
-        update(s => s.category_list = new Map<number, Category>(category_result.map(category => [category.id, category])));
+        update(s => {s.category_list = new Map<number, Category>(category_result.map(category => [category.id, category]))});
 
         return {status: status_result, section: section_result, category: category_result};
     }
@@ -66,9 +66,9 @@ export const selected_document_store = createStore({
         }
 
         const document_result = await document_api.fetch_document(path)
-        update(s => s.document = document_result);
+        update(s => {s.document = document_result});
         const version_result = await document_api.fetch_document_version(path || "", document_result.versions.length > 0 ? document_result.versions[0].version_number : null);
-        update(s => s.document_version = version_result)
+        update(s => {s.document_version = version_result})
     }
 }));
 
@@ -77,6 +77,6 @@ export const document_list_store = createStore({
 }, update => ({
     fetchDocuments: async (filter?: {category_id?: number | string | null, section_id?: number | string |null, status_id?: number | string | null, sort_method: string | null}) => {
         const result = await document_api.list_documents(filter)
-        update(d => result);
+        update(d => {d.documents = result});
     }
 }));

@@ -12,7 +12,7 @@ import Error404Page from "web/pages/error404";
 import ContactPage from "web/pages/contact";
 
 import { Modal } from "./components/modal";
-import { ArticlesPage } from "./pages/main-pages";
+import ArticleSelect from "./pages/article-select";
 import ArticleView from "./pages/article-view";
 
 import { ApiError } from "./api/api";
@@ -32,10 +32,10 @@ export const createRoutes = () => {
             errorElement: <Error404Page />,
             children: [
                 {path: "login", element: <LoginPage />},
-                {path: "articles", element: <ArticlesPage />, children: [
+                {path: "articles", element: <ArticleSelect />, children: [
                     {path: ":document_path", element: <ArticleView />},
                 ]},
-                {path: "articles/:section/:category", element: <ArticlesPage  />}
+                {path: "articles/:section/:category", element: <ArticleSelect  />}
             ],
         },
         {   
@@ -72,8 +72,6 @@ class ErrorBoundary extends React.Component<ErrorProps, {hasError: boolean}> {
         return this.props.children;
     }
 }
-
-
 
 export const App = ({router}: {router: ReturnType<typeof createBrowserRouter>}) => {
     return <>
