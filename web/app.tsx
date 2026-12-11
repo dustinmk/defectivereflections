@@ -1,7 +1,10 @@
 import React, { ErrorInfo } from "react";
 import {
     createBrowserRouter,
-    RouterProvider
+    RouteObject,
+    RouterProvider,
+    Router,
+    RouterProps
 } from "react-router-dom";
 
 import HomePage from "web/pages/home";
@@ -15,7 +18,7 @@ import ArticleView from "./pages/article-view";
 import { ApiError } from "./api/api";
 import LoginPage from "web/pages/admin/login";
 
-const router = createBrowserRouter([
+export const routes: RouteObject[] = [
     {
         path: "/",
         element: <HomePage />,
@@ -32,10 +35,11 @@ const router = createBrowserRouter([
         path: "admin/*",
         lazy: () => import(/* webpackChunkName: "admin" */ "web/pages/admin/admin").then(m => ({ Component: m.default })),
     },
-])
+]
 
-class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, {hasError: boolean}> {
-    constructor(props: {}) {
+type ErrorProps = React.PropsWithChildren<{router: ReturnType<typeof createBrowserRouter>}>
+class ErrorBoundary extends React.Component<ErrorProps, {hasError: boolean}> {
+    constructor(props: ErrorProps) {
         super(props);
         this.state = { hasError: false };
     }
@@ -47,7 +51,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, {hasErr
 
     override componentDidCatch(error: Error, info: ErrorInfo) {
         if (error instanceof ApiError && (error as ApiError).status === "auth") {
-            router.navigate("/admin");
+            this.props.router.navigate("/admin");
         }
     }
 
@@ -60,10 +64,12 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, {hasErr
     }
 }
 
-export default function() {
+export const App = ({router}: {router: ReturnType<typeof createBrowserRouter>}) => {
     return <>
-        <Modal></Modal>
-        <RouterProvider router={router} />
+        <ErrorBoundary router={router}>
+            <Modal></Modal>
+            <RouterProvider router={router} />
+        </ErrorBoundary>
     </>;
 }
 

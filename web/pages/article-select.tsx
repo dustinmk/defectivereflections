@@ -94,7 +94,7 @@ function ArticleSelect({
             document_groups.set(section_id, section_map);
         }
 
-        let category_ids = document.categories;
+        let category_ids = {...document.categories};
         if (category_ids.length <= 0) {
             category_ids.push(-1);
         }

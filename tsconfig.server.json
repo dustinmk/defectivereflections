@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es6",
+    "target": "es2020",
     "jsx": "react",
     "module": "commonjs",
     "rootDir": "./",
@@ -33,6 +33,6 @@
     "noImplicitOverride": true,
     "skipLibCheck": true
   },
-  "include": ["./server/**/*.ts", "./common/**/*.ts"],
+  "include": ["./server/**/*.ts", "./server/**/*.tsx", "./common/**/*.ts", "./common/**/*.tsx"],
   "exclude": ["./web"]
 }

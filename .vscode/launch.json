@@ -8,7 +8,7 @@
             "name": "ExpressJS",
             "type": "node",
             "request": "launch",
-            "program": "${workspaceFolder}/dist/server/server/index.js",
+            "program": "${workspaceFolder}/dist/server/index.js",
             "cwd": "${workspaceFolder}/dist",
             "console": "integratedTerminal",
             "internalConsoleOptions": "neverOpen",
@@ -25,6 +25,10 @@
             "preLaunchTask": "npm build",
             "env": {
                 "DEBUG": "true"
+            },
+            "sourceMapPathOverrides": {
+                "webpack://defectivereflections/./*": "${workspaceFolder}/*",
+                "webpack://defectivereflections/*": "${workspaceFolder}/*"
             }
         },
         {

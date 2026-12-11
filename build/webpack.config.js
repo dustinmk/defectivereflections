@@ -6,6 +6,7 @@ const CopyPlugin = require("copy-webpack-plugin");
 const zlib = require("zlib");
 const CompressionPlugin = require("compression-webpack-plugin");
 const web_template = require("../web/index.html");
+const nodeExternals = require("webpack-node-externals");
 
 const production = process.env.NODE_ENV === "production"
 const root = path.resolve(__dirname, "..");
@@ -113,14 +114,13 @@ const web_config = {...common_config, ...{
                     loader: "ts-loader",
                     options: {
                         compilerOptions: {
-                            target: "es6",
+                            target: "es2020",
                             module: "esnext",
                             moduleResolution: "bundler",
                         }
                     }
                 },
                 exclude: /node_modules/,
-                
             },
         ]
     },
@@ -178,9 +178,10 @@ const server_config = {...common_config, ...{
                     loader: "ts-loader",
                     options: {
                         compilerOptions: {
-                            target: "es5",
-                            module: "commonjs",
-                        }
+                            target: "es2020",
+                            module: "esnext",
+                            sourceMap: true
+                        },
                     }
                 },
                 exclude: /node_modules/,
@@ -189,7 +190,8 @@ const server_config = {...common_config, ...{
     },
     output: {
         path: path.resolve(root, "dist", "server"),
-        filename: "server.js"
+        filename: "index.js",
+        devtoolModuleFilenameTemplate: "[absolute-resource-path]",
     },
     plugins: [...common_config.plugins, ...[
         new CopyPlugin({
@@ -202,8 +204,12 @@ const server_config = {...common_config, ...{
             __PRODUCTION__: JSON.stringify(production)
         })
     ]],
+    externals: [
+        nodeExternals({ allowlist: [/\.(css|scss|sass)$/] }),
+        {'./knexfile.js': 'commonjs ../knexfile.js'}
+    ]
 }}
 
 module.exports = [
-    web_config
+    web_config, server_config
 ]

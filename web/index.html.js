@@ -13,6 +13,7 @@ module.exports = ({htmlWebpackPlugin, webpackConfig}) => {
 </head>
 <body>
     ${htmlWebpackPlugin.tags.bodyTags}
+    <div class="app" id="app"></div>
 </body>
 </html>
 `;

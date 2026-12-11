@@ -8,6 +8,6 @@ declare module 'knex/types/result' {
 }
 
 const knexfile_path = path.resolve(process.cwd(), "./knexfile.js");
-const conn = knex(require(`${knexfile_path}`));
+const conn = knex(require("./knexfile.js"));
 
 export default conn;

@@ -75,5 +75,5 @@ function formatDate(d: Date | null | string) {
         d = new Date(d);
     }
 
-    return `${d.getFullYear()}-${d.getMonth()}-${d.getDay()}`
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 }

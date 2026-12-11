@@ -1,13 +1,18 @@
 import React from "react";
 import { Outlet } from "react-router";
-import GraphicsBackground from "web/pages/graphics-background";
+
 import MainMenu from "web/pages/main-menu";
 
-export default function() {
-    
+const GraphicsBackground = React.lazy(() => import("web/pages/graphics-background"));
 
-    return <div className="app">
-        <GraphicsBackground />
+export default function() {
+    const [mounted, setMounted] = React.useState(false);
+    React.useEffect(() => setMounted(true), []);
+
+    return <div className="app" id="app">
+        {mounted && <React.Suspense fallback={null}>
+            <GraphicsBackground />
+        </React.Suspense>}
         <div className="app__content">
             <MainMenu />
             <Outlet />
