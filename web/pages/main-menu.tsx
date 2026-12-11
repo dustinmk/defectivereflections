@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { usePublicDocuments } from "web/stores/public-document-store";
 
 interface MenuItemData {
     name: string;
@@ -12,13 +11,7 @@ const menu_paths: MenuItemData[] = [
     {name: "Articles", children: [], path: "/articles"},
 ]
 
-export default function() {
-    const doc_store = usePublicDocuments();
-        
-    React.useEffect(() => {
-        doc_store.fetchDocuments();
-    }, []);
-    
+export default function() {    
     const [expanded_menu, setExpandedMenu] = React.useState(menu_paths[0].name);
 
     return <ul className="nav-menu">

@@ -3,10 +3,12 @@ import { Category, Document, Section, SORT_OPTIONS as SORT_OPTIONS, SortMethod, 
 import { Outlet, useParams } from "react-router";
 import { Link } from "react-router-dom";
 import { Chooser } from "web/components/chooser";
-import { usePublicDocuments } from "web/stores/public-document-store";
+import { PublicDocumentsType } from "web/stores/public-document-store";
+import { usePublicDocumentStore } from "web/app";
 
 export default function() {
-    const doc_store = usePublicDocuments();
+    const doc_store = usePublicDocumentStore(s => s)
+
     const params = useParams() as {section: string | undefined, category: string | undefined}
     const [filter_section, setFilterSection] = React.useState<Section | null | undefined>(undefined);
     const [filter_category, setFilterCategory] = React.useState<Category | null | undefined>(undefined);
@@ -50,6 +52,7 @@ export default function() {
         setFilterCategory={v => setFilterCategory(v as Category | null)}
         filter_category={filter_category || null}
         setFilterSection={v => setFilterSection(v as Section | null)}
+        doc_store={doc_store}
     />
 }
 
@@ -57,15 +60,16 @@ function ArticleSelect({
     filter_section,
     setFilterSection,
     filter_category,
-    setFilterCategory
+    setFilterCategory,
+    doc_store
 }: {
     filter_section: Section | null,
     setFilterSection: React.Dispatch<React.SetStateAction<Section | null>>,
     filter_category: Category | null,
-    setFilterCategory: React.Dispatch<React.SetStateAction<Category | null>>
+    setFilterCategory: React.Dispatch<React.SetStateAction<Category | null>>,
+    doc_store: PublicDocumentsType
 }) {
 
-    const doc_store = usePublicDocuments();
     const [filter_status, setFilterStatus] = React.useState<Status | null>(null);
     const [sort_method, setSortMethod] = React.useState<SortMethod | null>(null);
 
@@ -94,7 +98,7 @@ function ArticleSelect({
             document_groups.set(section_id, section_map);
         }
 
-        let category_ids = {...document.categories};
+        let category_ids = [...document.categories];
         if (category_ids.length <= 0) {
             category_ids.push(-1);
         }
@@ -145,7 +149,7 @@ function ArticleSelect({
                     return (a_section ? a_section.display_name : "").localeCompare(b_section ? b_section.display_name : "");
                     
                 }).map(section_entry => {
-                    return <SectionGroup section_id={section_entry[0]} category_map={section_entry[1]} />
+                    return <SectionGroup section_id={section_entry[0]} category_map={section_entry[1]} doc_store={doc_store}/>
                 })}
             </div>
         </div>
@@ -153,9 +157,7 @@ function ArticleSelect({
     </div>
 }
 
-function SectionGroup({section_id, category_map}: {section_id: number, category_map: Map<number, Document[]>}) {
-    const doc_store = usePublicDocuments();
-
+function SectionGroup({section_id, category_map, doc_store}: {section_id: number, category_map: Map<number, Document[]>, doc_store: PublicDocumentsType}) {
     const section = doc_store.section_list.get(section_id);
 
     return <div className="document-list">
@@ -181,7 +183,7 @@ function SectionGroup({section_id, category_map}: {section_id: number, category_
                 {category ? <h2>{category.name}</h2> : <h2 className="secondary">[Uncategorized]</h2>}
                 <ul>
                     {category_entry[1].map(document => {
-                        return <DocumentItem document={document} />
+                        return <DocumentItem document={document} doc_store={doc_store}/>
                     })}
                 </ul>
             </div>
@@ -189,9 +191,8 @@ function SectionGroup({section_id, category_map}: {section_id: number, category_
     </div>
 }
 
-function DocumentItem({document}: {document: Document}) {
-    const doc_store = usePublicDocuments();
-
+function DocumentItem({document, doc_store}: {document: Document, doc_store: PublicDocumentsType}) {
+    
     const document_version = document.versions.find(version => version.id === document.primary_document_version_id);
     const status = document_version ? doc_store.status_list.get(document_version.status_id) : null;
     const subtitle = document_version ? document_version.subtitle : null;

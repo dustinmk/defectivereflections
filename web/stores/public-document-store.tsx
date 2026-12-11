@@ -1,5 +1,5 @@
 import { Document, EMPTY_DOCUMENT, EMPTY_DOCUMENT_VERSION, Section, Status, Category } from "common/model"
-import {create} from "zustand";
+import {create, createStore} from "zustand";
 import {combine} from "zustand/middleware";
 import { document_api } from "../api/document_api";
 import { meta_api } from "../api/meta_api";
@@ -48,6 +48,11 @@ export const publicDocumentActions = (set: (state: Partial<DocumentState>) => vo
     }
 }
 
-export const usePublicDocuments = create(immer(combine(public_init_state, set => {
-    return publicDocumentActions(set);
-})))
+export type PublicDocumentsType = DocumentState & ReturnType<typeof publicDocumentActions>;
+
+export const createPublicDocumentsStore = (init_state: DocumentState) => {
+    return createStore<PublicDocumentsType>()(set => ({
+        ...init_state,
+        ... publicDocumentActions(set)
+    }));
+}

@@ -1,18 +1,23 @@
 import app from "server/app";
 
 import express from "express";
-import {App, routes} from "web/app";
+import {App, createRoutes} from "web/app";
 import React from "react";
 import { createStaticHandler, createStaticRouter, StaticRouter, StaticRouterProvider } from "react-router-dom/server";
 import { renderToPipeableStream, renderToString } from "react-dom/server";
 import fs from "fs";
 import { PassThrough } from "stream";
 import path from "path";
+import { public_init_state, publicDocumentActions } from "web/stores/public-document-store";
 
 const root_template = fs.readFileSync("web/index.html").toString("utf8");
-const handler = createStaticHandler(routes);
+const handler = createStaticHandler(createRoutes({...public_init_state, ...publicDocumentActions(() => {})}));
 
 app.use(express.static(path.resolve(process.cwd(), "web"), { index: false }));
+
+app.get(["/admin", "/admin/*"], (req, res) => {
+    res.sendFile(path.resolve(process.cwd(), "web", "./index.html"));
+});
 
 app.get("*", async (req, res) => {
     const r = /^(.*\<body\>)(.*)(\<\/body\>.*)$/s;
