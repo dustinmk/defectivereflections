@@ -6,6 +6,7 @@ import { App, createRoutes } from "web/app";
 
 import { enableMapSet } from "immer";
 import { createBrowserRouter } from "react-router-dom";
+import { SerializedStores } from "./stores/public-document-store";
 
 enableMapSet();
 
@@ -14,4 +15,5 @@ enableMapSet();
 // root.classList.add("root");
 const router = createBrowserRouter(createRoutes())
 // ReactDOM.createRoot(root).render(React.createElement(App, {router}));
-hydrateRoot(document.getElementById("app")!, React.createElement(App, {router}));
+const init_state: SerializedStores | null = window.__INITIAL_STATE__ || null;
+hydrateRoot(document.getElementsByTagName("body")[0]!, React.createElement(App, {router, init_state}));

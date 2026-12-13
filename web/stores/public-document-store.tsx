@@ -1,4 +1,4 @@
-import { Document, EMPTY_DOCUMENT, EMPTY_DOCUMENT_VERSION, Section, Status, Category } from "common/model"
+import { Document, EMPTY_DOCUMENT, EMPTY_DOCUMENT_VERSION, Section, Status, Category, DocumentVersion } from "common/model"
 import { document_api } from "../api/document_api";
 import { meta_api } from "../api/meta_api";
 import React from "react";
@@ -14,7 +14,7 @@ export function createStore<StateType, ActionType>(
     const StoreActionsContext = React.createContext<(ReturnType<typeof store_actions>) | null>(null)
 
     const StoreContextProvider = ({children, injected_state}: React.PropsWithChildren<{injected_state?: StateType}>) => {
-        const [state, setState] = React.useState(init_state);
+        const [state, setState] = React.useState(injected_state === undefined ? init_state : injected_state);
 
         const actions = React.useMemo(() => {
             return store_actions(updater => setState(prev => produce(prev, updater)));
@@ -22,7 +22,7 @@ export function createStore<StateType, ActionType>(
 
         return (
             <StoreActionsContext.Provider value={actions}>
-                <StoreContext.Provider value={injected_state === undefined ? state : injected_state}>
+                <StoreContext.Provider value={state}>
                     {children}
                 </StoreContext.Provider>
             </StoreActionsContext.Provider>
@@ -80,3 +80,46 @@ export const document_list_store = createStore({
         update(d => {d.documents = result});
     }
 }));
+
+export interface SerializedStores {
+    status_list: Status[];
+    section_list: Section[];
+    category_list: Category[];
+    documents: Document[];
+    document: Document;
+    document_version: DocumentVersion;
+}
+
+
+export const StoreProvider = ({children, init_state}: React.PropsWithChildren<{init_state: SerializedStores | null}>) => {
+    if (init_state === null) {
+        return (
+            <meta_store.Provider>
+            <selected_document_store.Provider>
+            <document_list_store.Provider>
+                {children}
+            </document_list_store.Provider>
+            </selected_document_store.Provider>
+            </meta_store.Provider>
+        )
+    }
+
+    return (
+        <meta_store.Provider injected_state={{
+            status_list: new Map<number, Status>(init_state.status_list.map(s => ([s.id, s]))),
+            section_list: new Map<number, Section>(init_state.section_list.map(s => ([s.id, s]))),
+            category_list: new Map<number, Category>(init_state.category_list.map(s => ([s.id, s]))),
+        }}>
+        <selected_document_store.Provider injected_state={{
+            document: init_state.document,
+            document_version: init_state.document_version
+        }}>
+        <document_list_store.Provider injected_state={{
+            documents: init_state.documents
+        }}>
+            {children}
+        </document_list_store.Provider>
+        </selected_document_store.Provider>
+        </meta_store.Provider>
+    );
+}

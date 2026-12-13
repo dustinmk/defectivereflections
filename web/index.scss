@@ -462,7 +462,7 @@ p, span, li, div, button, input, a, img {
         color: #404040;
     }
 
-    & > button {
+    & > button, a {
         background-color: transparent;
         //border: solid 1px black;
         border: none;
@@ -478,7 +478,7 @@ p, span, li, div, button, input, a, img {
         }
     }
 
-    & button, span {
+    & button, span, a {
         font-size: 0.8rem;
     }
 

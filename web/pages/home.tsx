@@ -9,7 +9,7 @@ export default function() {
     const [mounted, setMounted] = React.useState(false);
     React.useEffect(() => setMounted(true), []);
 
-    return <div className="app" id="app">
+    return <div className="app" id="app" style={{backgroundColor: "#333956"}}>
         {mounted && <React.Suspense fallback={null}>
             <GraphicsBackground />
         </React.Suspense>}

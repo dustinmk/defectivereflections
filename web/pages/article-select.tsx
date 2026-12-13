@@ -2,91 +2,32 @@ import React from "react";
 import { Category, Document, Section, SORT_OPTIONS as SORT_OPTIONS, SortMethod, Status } from "common/model";
 import { Outlet, useParams } from "react-router";
 import { Link } from "react-router-dom";
-import { Chooser } from "web/components/chooser";
 import { document_list_store, meta_store } from "web/stores/public-document-store";
+import { Chooser } from "web/components/chooser";
 
-export default function() {
-    const meta_actions = meta_store.useActions();
+export function ArticleSelect() {
 
-    const params = useParams() as {section: string | undefined, category: string | undefined}
-    const [filter_section, setFilterSection] = React.useState<Section | null | undefined>(undefined);
-    const [filter_category, setFilterCategory] = React.useState<Category | null | undefined>(undefined);
-
-    React.useEffect(() => {
-        meta_actions.fetchMeta().then(result => {
-            if (params.section) {
-                const section = result.section.find(section => {
-                    return params.section && section.name.toLocaleLowerCase().trim() === params.section.toLocaleLowerCase().trim()
-                });
-                if (section !== undefined) {
-                    setFilterSection(section);
-                } else {
-                    setFilterSection(null)
-                }
-            } else {
-                setFilterSection(null)
-            }
-
-            if (params.category) {
-                const category = result.category.find(category => {
-                    return params.category && category.name.toLocaleLowerCase().trim() === params.category.toLocaleLowerCase().trim()
-                });
-                if (category !== undefined) {
-                    setFilterCategory(category);
-                } else {
-                    setFilterCategory(null)
-                }
-            } else {
-                setFilterCategory(null)
-            }
-        })
-    }, [params]);
-
-    if (params && filter_category === undefined && filter_section === undefined) {
-        return <></>
-    }
-
-    return <ArticleSelect
-        filter_section={filter_section || null}
-        setFilterCategory={v => setFilterCategory(v as Category | null)}
-        filter_category={filter_category || null}
-        setFilterSection={v => setFilterSection(v as Section | null)}
-    />
-}
-
-function ArticleSelect({
-    filter_section,
-    setFilterSection,
-    filter_category,
-    setFilterCategory
-}: {
-    filter_section: Section | null,
-    setFilterSection: React.Dispatch<React.SetStateAction<Section | null>>,
-    filter_category: Category | null,
-    setFilterCategory: React.Dispatch<React.SetStateAction<Category | null>>
-}) {
+    const params = useArticleParams();
     const meta_actions = meta_store.useActions();
     const meta_state = meta_store.useState();
     const doc_actions = document_list_store.useActions();
     const doc_state = document_list_store.useState();
 
+    React.useEffect(() => {
+        meta_actions.fetchMeta();
+    }, [params.filter_category?.id, params.filter_section?.id]);
+
     const [filter_status, setFilterStatus] = React.useState<Status | null>(null);
     const [sort_method, setSortMethod] = React.useState<SortMethod | null>(null);
 
     React.useEffect(() => {
-        meta_actions.fetchMeta(
-            filter_section ? filter_section.id : null,
-            filter_status ? filter_status.id : null,
-            filter_category ? filter_category.id : null
-        );
-
         doc_actions.fetchDocuments({
-            category_id: filter_category ? filter_category.id : null,
-            section_id: filter_section ? filter_section.id : null,
+            category_id: params.filter_category ? params.filter_category.id : null,
+            section_id: params.filter_section ? params.filter_section.id : null,
             status_id: filter_status ? filter_status.id : null,
             sort_method: sort_method ? sort_method.name : null
         });
-    }, [filter_section, filter_category, filter_status, sort_method]);
+    }, [params.filter_section?.id, params.filter_category?.id, filter_status, sort_method]);
 
     const document_groups = new Map<number, Map<number, Document[]>>();
 
@@ -114,16 +55,20 @@ function ArticleSelect({
         }
     }
 
+    const changePath = (section: Section | null, category: Category | null) => {
+        return `/articles/${section === null ? "all" : section.name.toLocaleLowerCase()}/${category === null ? "all" : category.name.toLocaleLowerCase()}`;
+    }
+
     return <div className="horiz-layout">
         <div className="sidebar">
-            <Chooser
+            <PublicChooser
                 item_list={[...meta_state.section_list.values()].map(value => ({name: value.display_name, id: value.id}))}
-                value={filter_section}
-                setItem={v => setFilterSection(v === null ? null : meta_state.section_list.get(v.id) || null)} />
-            <Chooser
+                value={params.filter_section}
+                makeUrl={v => changePath(v as Section | null, params.filter_category)} />
+            <PublicChooser
                 item_list={[...meta_state.category_list.values()]}
-                value={filter_category}
-                setItem={setFilterCategory} />
+                value={params.filter_category}
+                makeUrl={v => changePath(params.filter_section, v as Category | null)} />
             <Chooser
                 item_list={[...meta_state.status_list.values()].map(value => ({name: value.display_name, id: value.id}))}
                 value={filter_status ? {name: filter_status.name, id: filter_status.id} : null}
@@ -211,4 +156,61 @@ function DocumentItem({document}: {document: Document}) {
             {elem}
         </Link>
     </li>
+}
+
+export const PublicChooser = <T extends {id: number, name: string | React.ReactElement}>({
+    item_list,
+    value,
+    makeUrl
+}: {
+    item_list: T[],
+    value: T | null,
+    makeUrl: (value: T | null) => string
+}) => {
+    return <div className="chooser">
+        <Link
+            to={makeUrl(null)}
+            className={!value ? "chooser--active" : ""}
+        >
+            All
+        </Link>
+        {[...item_list.values()].map(item => {
+            return <Link
+                to={makeUrl(item)}
+                className={value && value.id === item.id ? "chooser--active" : ""}
+            >
+                {item.name}
+            </Link>
+        })}
+    </div>
+}
+
+const useArticleParams = () => {
+    const meta_state = meta_store.useState();
+    const params = useParams<"section" | "category">();
+
+    let filter_section: Section | null = null;
+    
+    if (params.section) {
+        const section = [...meta_state.section_list.values()].find(section => {
+            return params.section && section.name.toLocaleLowerCase().trim() === params.section.toLocaleLowerCase().trim()
+        });
+
+        if (section !== undefined) {
+            filter_section = section;
+        }
+    }
+
+    let filter_category: Category | null = null;
+    if (params.category) {
+        const category = [...meta_state.category_list.values()].find(category => {
+            return params.category && category.name.toLocaleLowerCase().trim() === params.category.toLocaleLowerCase().trim()
+        });
+
+        if (category !== undefined) {
+            filter_category = category;
+        }
+    }
+
+    return {filter_section, filter_category}
 }

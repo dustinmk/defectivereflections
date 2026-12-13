@@ -1,10 +1,8 @@
-import React, { ErrorInfo, useContext } from "react";
+import React, { ErrorInfo } from "react";
 import {
     createBrowserRouter,
     RouteObject,
     RouterProvider,
-    Router,
-    RouterProps
 } from "react-router-dom";
 
 import HomePage from "web/pages/home";
@@ -12,17 +10,12 @@ import Error404Page from "web/pages/error404";
 import ContactPage from "web/pages/contact";
 
 import { Modal } from "./components/modal";
-import ArticleSelect from "./pages/article-select";
+import { ArticleSelect } from "./pages/article-select";
 import ArticleView from "./pages/article-view";
 
 import { ApiError } from "./api/api";
 import LoginPage from "web/pages/admin/login";
-import { useStore } from "zustand";
-import { Immer, produce, WritableDraft } from "immer";
-import { Category, EMPTY_DOCUMENT, EMPTY_DOCUMENT_VERSION, Section, Status } from "common/model";
-import { meta_api } from "./api/meta_api";
-import { document_api } from "./api/document_api";
-import { document_list_store, meta_store, selected_document_store } from "./stores/public-document-store";
+import { SerializedStores, StoreProvider } from "./stores/public-document-store";
 
 export const createRoutes = () => { 
     return [
@@ -44,7 +37,6 @@ export const createRoutes = () => {
         },
     ] as RouteObject[];
 }
-
 
 type ErrorProps = React.PropsWithChildren<{router: ReturnType<typeof createBrowserRouter>}>
 class ErrorBoundary extends React.Component<ErrorProps, {hasError: boolean}> {
@@ -73,18 +65,20 @@ class ErrorBoundary extends React.Component<ErrorProps, {hasError: boolean}> {
     }
 }
 
-export const App = ({router}: {router: ReturnType<typeof createBrowserRouter>}) => {
+declare global {
+    interface Window {
+        __INITIAL_STATE__?: SerializedStores;
+    }
+}
+
+export const App = ({router, init_state}: {router: ReturnType<typeof createBrowserRouter>, init_state: SerializedStores | null}) => {
     return <>
-        <meta_store.Provider>
-        <selected_document_store.Provider>
-        <document_list_store.Provider>
+        <StoreProvider init_state={init_state}>
             <ErrorBoundary router={router}>
                 <Modal></Modal>
                 <RouterProvider router={router} />
             </ErrorBoundary>
-        </document_list_store.Provider>
-        </selected_document_store.Provider>
-        </meta_store.Provider>
+        </StoreProvider>
     </>;
 }
 

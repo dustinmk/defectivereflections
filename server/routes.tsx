@@ -1,15 +1,16 @@
 import app from "server/app";
 
 import express from "express";
-import {App, createRoutes} from "web/app";
+import {createRoutes} from "web/app";
 import React from "react";
-import { createStaticHandler, createStaticRouter, StaticRouter, StaticRouterProvider } from "react-router-dom/server";
-import { renderToPipeableStream, renderToString } from "react-dom/server";
+import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom/server";
+import { renderToPipeableStream } from "react-dom/server";
 import fs from "fs";
 import { PassThrough } from "stream";
 import path from "path";
-import { document_list_store, meta_store, selected_document_store } from "web/stores/public-document-store";
-import { Category, Section, Status } from "common/model";
+import { StoreProvider, SerializedStores } from "web/stores/public-document-store";
+import { EMPTY_DOCUMENT_VERSION, EMPTY_DOCUMENT } from "common/model";
+import { fetchDocument, fetchDocumentVersion, listCategory, listDocuments, listSections, listStatus } from "./repository/documents";
 
 const root_template = fs.readFileSync("web/index.html").toString("utf8");
 const handler = createStaticHandler(createRoutes());
@@ -20,7 +21,110 @@ app.get(["/admin", "/admin/*"], (req, res) => {
     res.sendFile(path.resolve(process.cwd(), "web", "./index.html"));
 });
 
+app.get("/articles/:document_path", async (req, res) => {
+    const status_list = await listStatus(undefined, undefined);
+    const category_list = await listCategory(undefined, undefined);
+    const section_list = await listSections(undefined, undefined);
+
+    // const resolve_meta_id = <T extends {id: number, name: string},>(param: string, list: T[]) => {
+    //     for (const s of list) {
+    //         if (s.name.toLocaleLowerCase() === param.toLocaleLowerCase()) {
+    //             return s.id;
+    //         }
+    //     }
+    //     return null;
+    // }
+
+    // const section_id = resolve_meta_id(section, section_list);
+    // const category_id = resolve_meta_id(category, category_list);
+    const document_list = await listDocuments(null, null, null, null);
+
+    const document = await fetchDocument(req.params.document_path);
+    const version_number = (document.versions.find(v => v.id === document.primary_document_version_id) || {version_number: null}).version_number;
+    const document_version = await fetchDocumentVersion(document.path, version_number )
+
+    const stores = {
+        status_list: status_list,
+        category_list: category_list,
+        section_list: section_list,
+        documents: document_list,
+        document: document,
+        document_version: document_version
+    }
+
+    ssr_response(req, res, stores);
+});
+
+app.get(["/articles", "/articles/:section/:category"], async (req, res) => {
+    const section = req.params.section;
+    const category = req.params.category;
+
+    const status_list = await listStatus(undefined, undefined);
+    const category_list = await listCategory(undefined, undefined);
+    const section_list = await listSections(undefined, undefined);
+
+    const resolve_meta_id = <T extends {id: number, name: string},>(param: string, list: T[]) => {
+        if (param === undefined || param === null) {
+            return null;
+        }
+
+        for (const s of list) {
+            if (s.name.toLocaleLowerCase() === param.toLocaleLowerCase()) {
+                return s.id;
+            }
+        }
+        return null;
+    }
+
+    const section_id = resolve_meta_id(section, section_list);
+    const category_id = resolve_meta_id(category, category_list);
+    const document_list = await listDocuments(category_id, section_id, null, null);
+
+    const stores = {
+        status_list: status_list,
+        category_list: category_list,
+        section_list: section_list,
+        documents: document_list,
+        document: EMPTY_DOCUMENT,
+        document_version: EMPTY_DOCUMENT_VERSION
+    }
+
+    ssr_response(req, res, stores);
+});
+
+app.get("/:section/:category", async (req, res) => {
+    const stores = {
+        status_list: await listStatus(null, null),
+        category_list: await listCategory(null, null),
+        section_list: await listSections(null, null),
+        documents: [],
+        document: EMPTY_DOCUMENT,
+        document_version: EMPTY_DOCUMENT_VERSION
+    }
+
+    ssr_response(req, res, stores);
+});
+
 app.get("*", async (req, res) => {
+    
+    
+    const stores = {
+        status_list: await listStatus(null, null),
+        category_list: await listCategory(null, null),
+        section_list: await listSections(null, null),
+        documents: [],
+        document: EMPTY_DOCUMENT,
+        document_version: EMPTY_DOCUMENT_VERSION
+    }
+
+    ssr_response(req, res, stores);
+});
+
+const ssr_response = async (
+    req: express.Request,
+    res: express.Response,
+    init_stores: SerializedStores
+) => {
     const r = /^(.*\<body\>)(.*)(\<\/body\>.*)$/s;
     const splits = root_template.match(r);
     if (splits === null || splits.length < 4) {
@@ -34,37 +138,19 @@ app.get("*", async (req, res) => {
     }
 
     const router = createStaticRouter(handler.dataRoutes, context);
+    const json = JSON.stringify(init_stores).replace(/</g, "\\u003c");
 
     let has_error = false;
     const { pipe } = renderToPipeableStream(<>
-        <meta_store.Provider injected_state={{
-            status_list: new Map<number, Status>([
-                [1, {id: 1, name: "draft", display_name: "Draft"}],
-                [2, {id: 2, name: "published", display_name: "Published"}],
-                [3, {id: 3, name: "archived", display_name: "Archived"}],
-            ]),
-            section_list: new Map<number, Section>([
-                [1, {id: 1, parent_id: 0, name: "writing", display_name: "Writing"}],
-                [2, {id: 2, parent_id: 1, name: "essays", display_name: "Essays"}],
-                [3, {id: 3, parent_id: 1, name: "fiction", display_name: "Fiction"}],
-            ]),
-            category_list: new Map<number, Category>([
-                [1, {id: 1, parent_id: null, name: "Technology"}],
-                [2, {id: 2, parent_id: 1, name: "Graphics"}],
-                [3, {id: 3, parent_id: null, name: "Philosophy"}],
-            ]),
-        }}>
-        <selected_document_store.Provider>
-        <document_list_store.Provider>
+        <StoreProvider init_state={init_stores}>
             <StaticRouterProvider router={router} context={context} />
-        </document_list_store.Provider>
-        </selected_document_store.Provider>
-        </meta_store.Provider>
+        </StoreProvider>
     </>,
         {
+            bootstrapScriptContent: `window.__INITIAL_STATE__ = ${json};`,
             onShellReady() {
                 res.status(has_error ? 500 : context.statusCode);
-                res.setHeader('content-type', 'text/html');
+                res.setHeader('content-type', 'text/html; charset=utf-8');
                 res.write(splits[1]);
                 const body = new PassThrough();
                 body.pipe(res, { end: false });
@@ -81,4 +167,4 @@ app.get("*", async (req, res) => {
             }
         }
     );
-});
+}
