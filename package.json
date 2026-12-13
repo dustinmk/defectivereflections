@@ -12,7 +12,7 @@
     "build:server": "npm run build:server:build & npm run build:server:copy",
     "build:all": "npm run build & npm run build:server",
     "build": "rimraf dist/server & rimraf dist/web & shx cp config.json knexfile.js dist/ & cross-env NODE_ENV=development webpack -c build/webpack.config.js",
-    "build:prod": "rimraf dist/server & rimraf dist/web & cross-env NODE_ENV=production webpack -c build/webpack.config.js",
+    "build:prod": "rimraf dist/server & rimraf dist/web & cross-env NODE_ENV=production webpack -c build/webpack.config.js & npm run build:server:copy",
     "test": "mocha -r ts-node/register -r tsconfig-paths/register 'test/**/*.test.ts'",
     "deploy": "build",
     "migrate:latest": "knex --knexfile dist/knexfile.js --migrations-directory ../migrations migrate:latest",
