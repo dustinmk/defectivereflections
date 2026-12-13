@@ -19,6 +19,7 @@ export const Chooser = <T extends {id: number, name: string | React.ReactElement
         </button>
         {[...item_list.values()].map(item => {
             return <button
+                key={item.id}
                 className={value && value.id === item.id ? "chooser--active" : ""}
                 onClick={() => setCategory(item)}
             >

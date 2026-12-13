@@ -94,7 +94,10 @@ export function ArticleSelect() {
                     return (a_section ? a_section.display_name : "").localeCompare(b_section ? b_section.display_name : "");
                     
                 }).map(section_entry => {
-                    return <SectionGroup section_id={section_entry[0]} category_map={section_entry[1]} />
+                    return <SectionGroup
+                        key={`${section_entry[0]}+${section_entry[1]}`}
+                        section_id={section_entry[0]}
+                        category_map={section_entry[1]} />
                 })}
             </div>
         </div>
@@ -126,11 +129,11 @@ function SectionGroup({section_id, category_map}: {section_id: number, category_
         }).map(category_entry => {
             const category = meta_state.category_list.get(category_entry[0]);
 
-            return <div className="document-list">
+            return <div key={category_entry[0]} className="document-list">
                 {category ? <h2>{category.name}</h2> : <h2 className="secondary">[Uncategorized]</h2>}
                 <ul>
                     {category_entry[1].map(document => {
-                        return <DocumentItem document={document} />
+                        return <DocumentItem key={document.id} document={document} />
                     })}
                 </ul>
             </div>
@@ -175,8 +178,10 @@ export const PublicChooser = <T extends {id: number, name: string | React.ReactE
             All
         </Link>
         {[...item_list.values()].map(item => {
+            const url = makeUrl(item);
             return <Link
-                to={makeUrl(item)}
+                key={url}
+                to={url}
                 className={value && value.id === item.id ? "chooser--active" : ""}
             >
                 {item.name}

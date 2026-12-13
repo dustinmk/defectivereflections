@@ -15,9 +15,11 @@ export default function() {
     const [expanded_menu, setExpandedMenu] = React.useState(menu_paths[0].name);
 
     return <ul className="nav-menu">
-        <li><Link to="/"><i className="fa-solid fa-home"></i></Link></li>
+        <li>
+            <Link to="/"><i className="fa-solid fa-home"></i></Link>
+        </li>
         {menu_paths.map(menu => {
-            return <MenuItem menu={menu} expand={expanded_menu === menu.name}/>
+            return <MenuItem key={menu.name} menu={menu} expand={expanded_menu === menu.name}/>
         })}
     </ul>
 }
