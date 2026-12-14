@@ -4,11 +4,20 @@ import { useNavigate } from "react-router";
 import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/glass-text2";
 import { Graphics } from "web/graphics/graphics";
 
-const link_assets = [
-    {link: "/articles/all/game%20design", label: ["Game Engine", "&Design"], model: "/assets/tank.glb", scale: 0.35, center: [1.5, 0.2, 0]},
-    {link: "/articles/review/music", label: ["Music", "Reviews"], model: "/assets/piano.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+// const link_assets = [
+//     {link: "/articles/all/game%20design", label: ["Game Engine", "&Design"], model: "/assets/tank.glb", scale: 0.35, center: [1.5, 0.2, 0]},
+//     {link: "/articles/review/music", label: ["Music", "Reviews"], model: "/assets/piano.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+//     {link: "/articles/poetry/all", label: ["Poetry", "&Literature"], model: "/assets/scroll.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+//     {link: "/articles/research/philosophy", label: ["Philosophy", "&Research"], model: "/assets/books.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+//     {link: "/articles/all/programming", label: ["Algorithms", "&Programming"], model: "/assets/computer.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+//     {link: "/articles/essay/all", label: ["Personal", "&Essays"], model: "/assets/window.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+// ];
+
+const link_assets: Array<{link: string, label: string[], model: string, scale: number, center: [number, number, number], next_frame?: number}> = [
+    {link: "", label: ["", ""], model: "/assets/tank.glb", scale: 0.35, center: [1.5, 0.2, 0]},
+    {link: "", label: ["", ""], model: "/assets/piano.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
     {link: "/articles/poetry/all", label: ["Poetry", "&Literature"], model: "/assets/scroll.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
-    {link: "/articles/research/philosophy", label: ["Philosophy", "&Research"], model: "/assets/books.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
+    {link: "", label: ["", ""], model: "/assets/books.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
     {link: "/articles/all/programming", label: ["Algorithms", "&Programming"], model: "/assets/computer.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
     {link: "/articles/essay/all", label: ["Personal", "&Essays"], model: "/assets/window.glb", scale: 0.35, center: [0.2, 0.2, 1.5]},
 ];
@@ -26,6 +35,7 @@ let pause = localStorage.getItem("pause") === "true" || false;
 
 const center_asset = {link: "/articles", center: [0.0, 0.0, 0.0], scale: 0.3}
 class GraphicsBackground {
+    private last_time: number;
     private graphics: Graphics;
     private mouse_pos: [number, number] = [0.0, 0.0];
     private halt = false;
@@ -98,15 +108,21 @@ class GraphicsBackground {
 
             const i = this.mouseIntersectsText();
             if (i !== null) {
-                navigate(link_assets[i].link);
+                if (link_assets[i].link.length > 0) {
+                    navigate(link_assets[i].link);
+                }
             }
             
             for (const path of [center_asset, ...link_assets]) {
                 if (this.mouseIntersects(path.center, path.scale)) {
-                    navigate(path.link);
+                    if (path.link.length > 0) {
+                        navigate(path.link);
+                    }
                 }
             }
         })
+
+        this.last_time = performance.now();
 
         window.requestAnimationFrame(() => this.frame());
     }
@@ -137,7 +153,11 @@ class GraphicsBackground {
         return discriminant > 0.0;
     }
 
-    public frame() {
+    public frame() { 
+        const now = performance.now() / 1000.0;
+        const dt = now - this.last_time;
+        this.last_time = now;
+
         let intersect: boolean = false;
         let asset_index = 1;
         let highlighted_asset_index: number | null = null;
@@ -150,13 +170,33 @@ class GraphicsBackground {
             asset_index += 1;
         }
 
+        for (const asset of link_assets) {
+            if (asset.link.length === 0) {
+                for (let line = 0; line < asset.label.length; line++) {
+                    if (asset.label[line].length === 0) {
+                        let text = "";
+                        for (let i = 0; i < 15; i++) {
+                            text += String.fromCharCode("0".charCodeAt(0) + (Math.random() * 74));
+                        }
+                        asset.label[line] = text;
+                        asset.next_frame = now + Math.random()
+                    } else if (asset.next_frame !== undefined && asset.next_frame <= now) {
+                        asset.next_frame = now + 0.2 * Math.random();
+                        const line_index = Math.floor(Math.random() * asset.label.length)
+                        const char_index = Math.floor(Math.random() * asset.label[line_index].length);
+                        const text = asset.label[line_index]
+                        asset.label[line_index] = text.slice(0, char_index) + String.fromCharCode("0".charCodeAt(0) + (Math.random() * 74)) + text.slice(char_index + 1);
+                    }
+                }
+            }
+        }
+
         if (intersect || this.mouseIntersects(center_asset.center, center_asset.scale) || this.mouseIntersectsText() !== null) {
             document.body.style.cursor = "pointer";
         } else {
             document.body.style.cursor = "auto";
         }
 
-        const now = performance.now() / 1000.0;
         if (Math.floor(now) % 4.0 === 0.0) {
             if (this.current_logo_text[0] === this.base_logo_text[0] && this.current_logo_text[1] === this.base_logo_text[1]) {
                 const line_index = Math.floor(Math.random() * 1.99999);

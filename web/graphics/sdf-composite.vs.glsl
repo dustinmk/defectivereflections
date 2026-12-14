@@ -1,7 +1,7 @@
 #version 300 es
 
-uniform vec4 char_rects[128];
-uniform vec4 glyph_rects[128];
+uniform vec4 char_rects[256];
+uniform vec4 glyph_rects[256];
 
 vec2 points[4] = vec2[4](
     vec2(0.0, 1.0),
