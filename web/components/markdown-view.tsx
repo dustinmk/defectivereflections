@@ -10,7 +10,26 @@ import RehypeKatexPlugin from 'rehype-katex'
 import RehypePrismPlus from "rehype-prism-plus/common";
 import RehypeRawPlugin from "rehype-raw"
 
+import { Components } from "react-markdown";
+
 import { Attachment } from "common/model";
+import { Link } from "react-router-dom";
+
+const markdownComponents: Components = {
+    a: ({node, ref, href, children, ...rest}) => {
+        if (
+            href !== null
+            && href !== undefined
+            && href.startsWith("/")
+            && !href.startsWith("//")
+            && !href.startsWith("/attachments/")
+        ) {
+            return <Link to={href!} {...rest}>{children}</Link>
+        } else {
+            return <a href={href} {...rest}>{children}</a>
+        }
+    }
+}
 
 export const MarkdownView = (props: {value: string, transform?: ((value: string) => string)}) => {
     const toc: ToC[] = [];
@@ -25,6 +44,7 @@ export const MarkdownView = (props: {value: string, transform?: ((value: string)
                 rehypePlugins={[RehypeRawPlugin, RehypeKatexPlugin, [RehypePrismPlus, { ignoreMissing: true }]]}
                 remarkRehypeOptions={{allowDangerousHtml: true}}
                 skipHtml={false}
+                components={markdownComponents}
             >{props.transform === undefined ? props.value : props.transform(props.value)}
             </Markdown>
         </div>
@@ -41,6 +61,7 @@ export const MarkdownEditor = (props: {value: string, onChange: (value: string) 
                 <Markdown
                     remarkPlugins={[RemarkMathPlugin]}
                     rehypePlugins={[RehypeKatexPlugin, RehypePrismPlus]}
+                    components={markdownComponents}
                 >{props.transform === undefined ? props.value : props.transform(props.value)}
                 </Markdown>
             </div>
@@ -62,6 +83,7 @@ export const MarkdownEditor = (props: {value: string, onChange: (value: string) 
             style={{
                 fontSize: "1.0rem",
                 backgroundColor: "#f5f5f5",
+                lineHeight: 1.5,
                 fontFamily:
                     "ui-monospace,SFMono-Regular,SF Mono,Consolas,Liberation Mono,Menlo,monospace"
             }}
@@ -70,12 +92,28 @@ export const MarkdownEditor = (props: {value: string, onChange: (value: string) 
 }
 
 export const transformMarkdown = (source: string, attachments: Attachment[]) => {
-    source = source.replace(/\!\[(.*)\]\((.+)\)/g, (match, p1, p2) => {
+    source = source.replace(/\!\[([^\]]*)\]\(<?([^)>]+)>?\)/g, (match, p1, p2) => {
         const matched_attachment = attachments.find(attachment => attachment.name === p2);
-        const url = matched_attachment === undefined
+        const url: string = matched_attachment === undefined
             ? p2
             : matched_attachment.path;
-        return `![${p1}](${url})`;
+        
+        if (url) {
+            const extension_match = url.match(/.*\.([a-zA-Z0-9]+)/);
+            if (extension_match && extension_match.length > 0) {
+                const extension = extension_match[1].toLocaleLowerCase()
+                if (["jpg", "png", "gif", "webm"].indexOf(extension) >= 0) {
+                    return `![${p1}](${url})`
+                } else if (["mp3"].indexOf(extension) >= 0) {
+                    return `<audio controls preload="metadata" src="${url}"></audio>`
+                } else if (["pdf", "zip", "7z", "gz", "exe"].indexOf(extension) >= 0) {
+                    return `<a href="${url}">${p1}</a>`
+                }
+            } else if (extension_match === null) {
+                return `<a href="${url}">${p1}</a>`
+            }
+        }
+        return `[${p1}](${url})`;
     }).replace(/(\[TODO(.*?)\])/g, (match, p1) => {
         return `<span class="markdown--todo">${p1}</span>`;
     }).replace("\r", "");

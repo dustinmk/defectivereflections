@@ -60,11 +60,9 @@ export const document_api = {
         const path = (await post(`upload`, {content: first_chunk})).path as string;
 
         let start = slice_size;
-        let chunk = content.slice(start, slice_size);
-        while (chunk.length > 0) {
-            await post(`upload/${path}`, {content: chunk});
-            start = Math.max(start + slice_size, content.length);
-            chunk = content.slice(start, slice_size);
+        while (start < content.length) {
+            await post(`upload/${path}`, {content: content.slice(start, start + slice_size)});
+            start += slice_size;
         }
 
         return path;

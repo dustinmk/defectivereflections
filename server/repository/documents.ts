@@ -804,7 +804,7 @@ export async function saveAttachment(
             const original_file = path.resolve(process.cwd(), "upload", `${content_path}`);
 
             await fsPromises.mkdir(abs_save_folder, {recursive: true});
-            const filename = `${document_path}_${version_number}_${save_name}_${randomUUID()}.${attachment_type}`;
+            const filename = `${existing_document_result.document_id}_${version_number}_${save_name}_${randomUUID()}.${attachment_type}`;
             save_file = `${rel_save_folder}/${filename}`;
 
             const abs_file = `${abs_save_folder}/${filename}`;
