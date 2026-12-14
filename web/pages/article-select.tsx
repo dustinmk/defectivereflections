@@ -235,28 +235,37 @@ const useArticleParams = () => {
     const meta_state = meta_store.useState();
     const params = useParams<"section" | "category">();
 
-    let filter_section: Section | null = null;
+    const [filter, setFilter] = React.useState<{
+        filter_section: Section | null,
+        filter_category: Category | null
+    }>({
+        filter_section: null,
+        filter_category: null
+    });
     
-    if (params.section) {
+    if (params.section !== undefined) {
         const section = [...meta_state.section_list.values()].find(section => {
             return params.section && section.name.toLocaleLowerCase().trim() === params.section.toLocaleLowerCase().trim()
         });
 
-        if (section !== undefined) {
-            filter_section = section;
+        if (section !== undefined && filter.filter_section?.id !== section.id) {
+            setFilter(f => ({...f, filter_section: section}))
+        } else if (section === undefined && filter.filter_section !== null) {
+            setFilter(f => ({...f, filter_section: null}))
         }
     }
 
-    let filter_category: Category | null = null;
-    if (params.category) {
+    if (params.category !== undefined) {
         const category = [...meta_state.category_list.values()].find(category => {
             return params.category && category.name.toLocaleLowerCase().trim() === params.category.toLocaleLowerCase().trim()
         });
 
-        if (category !== undefined) {
-            filter_category = category;
+        if (category !== undefined && filter.filter_category?.id !== category.id) {
+            setFilter(f => ({...f, filter_category: category}))
+        } else if (category === undefined && filter.filter_category !== null) {
+            setFilter(f => ({...f, filter_category: null}))
         }
     }
 
-    return {filter_section, filter_category}
+    return filter;
 }
