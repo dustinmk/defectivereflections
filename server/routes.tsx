@@ -1,4 +1,4 @@
-import app from "server/app";
+import app, { err } from "server/app";
 
 import express from "express";
 import {createRoutes} from "web/app";
@@ -21,7 +21,7 @@ app.get(["/admin", "/admin/*"], (req, res) => {
     res.sendFile(path.resolve(process.cwd(), "web", "./index.html"));
 });
 
-app.get("/articles/:document_path", async (req, res) => {
+app.get("/articles/:document_path", err(async (req, res) => {
     const status_list = await listStatus(undefined, undefined);
     const category_list = await listCategory(undefined, undefined);
     const section_list = await listSections(undefined, undefined);
@@ -40,6 +40,16 @@ app.get("/articles/:document_path", async (req, res) => {
     const document_list = await listDocuments(null, null, null, null);
 
     const document = await fetchDocument(req.params.document_path);
+    if (document === null) {
+        res.status(404);
+        return ssr_response(req, res, {
+            status_list, category_list, section_list,
+            documents: document_list,
+            document: EMPTY_DOCUMENT,
+            document_version: EMPTY_DOCUMENT_VERSION,
+        });
+    }
+    
     const version_number = (document.versions.find(v => v.id === document.primary_document_version_id) || {version_number: null}).version_number;
     const document_version = await fetchDocumentVersion(document.path, version_number )
 
@@ -53,9 +63,9 @@ app.get("/articles/:document_path", async (req, res) => {
     }
 
     ssr_response(req, res, stores);
-});
+}));
 
-app.get(["/articles", "/articles/:section/:category"], async (req, res) => {
+app.get(["/articles", "/articles/:section/:category"], err(async (req, res) => {
     const section = req.params.section;
     const category = req.params.category;
 
@@ -90,9 +100,9 @@ app.get(["/articles", "/articles/:section/:category"], async (req, res) => {
     }
 
     ssr_response(req, res, stores);
-});
+}));
 
-app.get("/:section/:category", async (req, res) => {
+app.get("/:section/:category", err(async (req, res) => {
     const stores = {
         status_list: await listStatus(null, null),
         category_list: await listCategory(null, null),
@@ -103,9 +113,9 @@ app.get("/:section/:category", async (req, res) => {
     }
 
     ssr_response(req, res, stores);
-});
+}));
 
-app.get("*", async (req, res) => {
+app.get("*", err(async (req, res) => {
     
     
     const stores = {
@@ -118,7 +128,7 @@ app.get("*", async (req, res) => {
     }
 
     ssr_response(req, res, stores);
-});
+}));
 
 const ssr_response = async (
     req: express.Request,

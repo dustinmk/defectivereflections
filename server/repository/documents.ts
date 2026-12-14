@@ -361,6 +361,10 @@ export async function fetchDocument(document_path: string): Promise<Document> {
             .where("path", document_path)
             .first();
 
+        if (document === undefined) {
+            return null;
+        }
+
         const categories = (await trx
             .select("category_id")
             .from("document_category")
@@ -373,10 +377,6 @@ export async function fetchDocument(document_path: string): Promise<Document> {
             .where("document_id", document.id)
             .orderBy("version_number", "desc") as DocumentVersion[];
 
-        if (document === undefined) {
-            return null;
-        }
-
         return {...document, versions, categories};
     });
 }
@@ -386,6 +386,10 @@ export async function fetchDocumentById(document_id: number) {
         const document = await doc_select(trx)
             .where("document.id", document_id)
             .first();
+
+        if (document === undefined) {
+            return null;
+        }
 
         const categories = (await trx
             .select("category_id")

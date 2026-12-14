@@ -513,6 +513,8 @@ p, span, li, div, button, input, a, img {
         cursor: pointer;
         
         a {
+            display: block;
+            padding: 0.25rem 0;
             color: $menu-color;
             text-decoration: none;
 
