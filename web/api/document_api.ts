@@ -8,39 +8,39 @@ export const document_api = {
         return result.documents as Document[]
     },
     fetch_document: async (document_path: string) => {
-        const result = await get(`document/${document_path}`);
+        const result = await get(`document/${encodeURIComponent(document_path)}`);
         return result.document as Document;
     },
     fetch_document_version: async (document_path: string, version_number: number | null) => {
-        const version = await get(`document/${document_path}/${version_number}`);
+        const version = await get(`document/${encodeURIComponent(document_path)}/${version_number}`);
         return version.document_version as DocumentVersion
     },
     save_document: async (document: Document, document_version: DocumentVersion) => {
-        return await put(`document/${document.path}/${document_version.version_number}`, {document, document_version}) as {document: Document, document_version: DocumentVersion}
+        return await put(`document/${encodeURIComponent(document.path)}/${document_version.version_number}`, {document, document_version}) as {document: Document, document_version: DocumentVersion}
     },
     set_primary_version: async (document_path: string, version_number: number) => {
-        return (await post(`document/${document_path}/primary/${version_number}`, {})).document as Document
+        return (await post(`document/${encodeURIComponent(document_path)}/primary/${version_number}`, {})).document as Document
     },
     remove_primary_version: async (document_path: string) => {
-        return (await del(`document/${document_path}/primary`, {})).document as Document
+        return (await del(`document/${encodeURIComponent(document_path)}/primary`, {})).document as Document
     },
     remove_version: async (document_path: string, version_number: number) => {
-        return (await del(`document/${document_path}/${version_number}`, {})).document as Document
+        return (await del(`document/${encodeURIComponent(document_path)}/${version_number}`, {})).document as Document
     },
     remove_document: async (document_path: string) => {
-        await del(`document/${document_path}`);
+        await del(`document/${encodeURIComponent(document_path)}`);
     },
     add_attachment: async (document_path: string, version_number: number, name: string, content_path: string) => {
-        return (await post(`document/${document_path}/${version_number}/attachment`, {name, content_path})).attachments as Attachment[]
+        return (await post(`document/${encodeURIComponent(document_path)}/${version_number}/attachment`, {name, content_path})).attachments as Attachment[]
     },
     update_attachment_content: async (document_path: string, version_number: number, attachment_id: number, content_path: string) => {
-        return (await put(`document/${document_path}/${version_number}/attachment/${attachment_id}`, {content_path})).attachments as Attachment[]
+        return (await put(`document/${encodeURIComponent(document_path)}/${version_number}/attachment/${attachment_id}`, {content_path})).attachments as Attachment[]
     },
     update_attachment_name: async (document_path: string, version_number: number, attachment_id: number, name: string) => {
-        return (await put(`document/${document_path}/${version_number}/attachment/${attachment_id}`, {name})).attachments as Attachment[]
+        return (await put(`document/${encodeURIComponent(document_path)}/${version_number}/attachment/${attachment_id}`, {name})).attachments as Attachment[]
     },
     remove_attachment: async (document_path: string, version_number: number, attachment_id: number) => {
-        return (await del(`document/${document_path}/${version_number}/attachment/${attachment_id}`)).attachments as Attachment[]
+        return (await del(`document/${encodeURIComponent(document_path)}/${version_number}/attachment/${attachment_id}`)).attachments as Attachment[]
     },
     upload_file: async (file: File) => {
         const slice_size = 1024 * 1024;

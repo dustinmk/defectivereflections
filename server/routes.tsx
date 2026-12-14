@@ -49,9 +49,9 @@ app.get("/articles/:document_path", err(async (req, res) => {
             document_version: EMPTY_DOCUMENT_VERSION,
         });
     }
-    
+
     const version_number = (document.versions.find(v => v.id === document.primary_document_version_id) || {version_number: null}).version_number;
-    const document_version = await fetchDocumentVersion(document.path, version_number )
+    const document_version = await fetchDocumentVersion(document.path, version_number)
 
     const stores = {
         status_list: status_list,
@@ -89,6 +89,24 @@ app.get(["/articles", "/articles/:section/:category"], err(async (req, res) => {
     const section_id = resolve_meta_id(section, section_list);
     const category_id = resolve_meta_id(category, category_list);
     const document_list = await listDocuments(category_id, section_id, null, null);
+
+    const document = await fetchDocument(`${section}/${category}`);
+    if (document !== null) {
+        const version_number = (document.versions.find(v => v.id === document.primary_document_version_id) || {version_number: null}).version_number;
+        const document_version = await fetchDocumentVersion(document.path, version_number )
+
+        const stores = {
+            status_list: status_list,
+            category_list: category_list,
+            section_list: section_list,
+            documents: document_list,
+            document: document,
+            document_version: document_version
+        }
+
+        ssr_response(req, res, stores);
+        return;
+    }
 
     const stores = {
         status_list: status_list,

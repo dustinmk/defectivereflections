@@ -41,7 +41,7 @@ export default function() {
         const init_id = document.id;
         await doc_store.save();
         if (init_id === null) {
-            navigate(`/admin/documents/edit/${document.path}`);
+            navigate(`/admin/documents/edit/${encodeURIComponent(document.path)}`);
         }
     }
 

@@ -34,7 +34,7 @@ for (let i = 0; i < link_assets.length; i++) {
 
 let pause = localStorage.getItem("pause") === "true" || false;
 
-const center_asset = {link: "/articles", center: [0.0, 0.0, 0.0], scale: 0.3}
+const center_asset = {link: "/articles/all/all", center: [0.0, 0.0, 0.0], scale: 0.3}
 class GraphicsBackground {
     private last_time: number;
     private graphics: Graphics;

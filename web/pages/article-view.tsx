@@ -21,9 +21,11 @@ export default function() {
     React.useEffect(() => {
         if (params.document_path !== undefined) {
             doc_actions.fetch(params.document_path);
+        } else if (match !== null) {
+            doc_actions.fetch(`${match.params.section}/${match.params.category}`)
         }
 
-    }, [params.document_path]);
+    }, [params.document_path, match && match.params.section, match && match.params.category]);
 
     const content = {...doc_state.document, current_version: doc_state.document_version};
 

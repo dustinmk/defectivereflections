@@ -54,7 +54,7 @@ export default function() {
                         <NavLink to="/admin/documents/edit">[New document]</NavLink>
                     </li>
                     {documents.map(document => {
-                        return <li onClick={() => navigate(`/admin/documents/edit/${document.path}`)}>
+                        return <li onClick={() => navigate(`/admin/documents/edit/${encodeURIComponent(document.path)}`)}>
                             {document.name} {document.versions.length > 0 && status_list.get(document.versions[0].status_id)?.display_name}
                         </li>
                     })}

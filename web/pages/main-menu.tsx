@@ -14,10 +14,13 @@ export default function() {
 
     return <ul className="nav-menu">
         <li>
-            <Link to="/" onClick={() => selected_doc_actions.clear()}><i className="fa-solid fa-home"></i></Link>
+            <Link to="/" onClick={() => selected_doc_actions.clear()}><i className="fa-solid fa-down-left-and-up-right-to-center"></i></Link>
         </li>
         <li>
-            <Link to="/articles" onClick={() => {selected_doc_actions.clear(); ui_actions.setHide(false)}}>Articles</Link>
+            <Link to="/articles/all/all" onClick={() => {ui_actions.setHide(true)}}><i className="fa-solid fa-home"></i>&nbsp;Home</Link>
+        </li>
+        <li>
+            <Link to="/articles" onClick={() => {selected_doc_actions.clear(); ui_actions.setHide(false)}}><i className="fa-solid fa-book"></i>&nbsp;Articles</Link>
         </li>
         <li className="mobile-only">
             <button onClick={() => ui_actions.toggleHide()}><i className="fa-solid fa-bars"></i></button>

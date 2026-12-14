@@ -196,7 +196,7 @@ function DocumentItem({document}: {document: Document}) {
         {status && <span className="document-item__status">Status: {status.display_name}</span>}
     </div>
     return <li>
-        <Link to={`/articles/${document.path}`} onClick={() => ui_actions.setHide(true)}>
+        <Link to={`/articles/${encodeURIComponent(document.path)}`} onClick={() => ui_actions.setHide(true)}>
             {elem}
         </Link>
     </li>

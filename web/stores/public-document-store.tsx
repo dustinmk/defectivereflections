@@ -66,9 +66,14 @@ export const selected_document_store = createStore({
         }
 
         const document_result = await document_api.fetch_document(path)
-        update(s => {s.document = document_result});
-        const version_result = await document_api.fetch_document_version(path || "", document_result.versions.length > 0 ? document_result.versions[0].version_number : null);
-        update(s => {s.document_version = version_result})
+        if (document_result !== null) {
+            update(s => {s.document = document_result});
+            const version_result = await document_api.fetch_document_version(path || "", document_result.versions.length > 0 ? document_result.versions[0].version_number : null);
+            update(s => {s.document_version = version_result});
+            
+        } else {
+            update(s => ({document: EMPTY_DOCUMENT, document_version: EMPTY_DOCUMENT_VERSION}));
+        }
     },
     clear: () => {
         update(s => ({document: EMPTY_DOCUMENT, document_version: EMPTY_DOCUMENT_VERSION}));
