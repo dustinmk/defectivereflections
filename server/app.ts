@@ -52,4 +52,10 @@ app.use(session({
         }
 }));
 
+// Forwards rejections from async route handlers to Express's error handling instead of crashing the process
+export const err = (handler: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<any>) => (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    handler(req, res, next)
+    .catch(next);
+}
+
 export default app;

@@ -1,12 +1,12 @@
 import { validate } from "jsonschema"
-import app from "server/app";
+import app, { err } from "server/app";
 import { createAdminUser, fetchRoles, getUserCount, validateUser } from "server/repository/users";
 
-app.get("/api/init", async (req, res) => {
+app.get("/api/init", err(async (req, res) => {
     return res.json({need_init: await getUserCount() === 0});
-});
+}));
 
-app.post("/api/init", async (req, res) => {
+app.post("/api/init", err(async (req, res) => {
     const validation_result = validate(req.body, {
         id: "/init",
         type: "object",
@@ -29,9 +29,9 @@ app.post("/api/init", async (req, res) => {
 
     const admin_id = await createAdminUser(req.body);
     return res.json({id: admin_id});
-});
+}));
 
-app.post("/api/me", async (req, res) => {
+app.post("/api/me", err(async (req, res) => {
     const username = req.session.username;
     if (username === undefined) {
         return res.json({})
@@ -40,9 +40,9 @@ app.post("/api/me", async (req, res) => {
     const roles = await fetchRoles(username);
 
     return res.json({username: req.body.username, roles: roles});
-})
+}));
 
-app.post("/api/login", async (req, res) => {
+app.post("/api/login", err(async (req, res) => {
     const validation_result = validate(req.body, {
         id: "/login",
         type: "object",
@@ -66,9 +66,9 @@ app.post("/api/login", async (req, res) => {
     req.session.roles = roles;
 
     return res.json({username: req.body.username, roles: roles});
-})
+}));
 
-app.post("/api/logout", async (req, res) => {
+app.post("/api/logout", err(async (req, res) => {
     console.log(req.session.roles);
 
     // TODO: Logging
@@ -76,4 +76,4 @@ app.post("/api/logout", async (req, res) => {
     res.clearCookie("connect.sid");
 
     return res.json({username: req.body.username});
-})
+}));
