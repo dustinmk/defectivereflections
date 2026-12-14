@@ -373,6 +373,10 @@ export async function fetchDocument(document_path: string): Promise<Document> {
             .where("document_id", document.id)
             .orderBy("version_number", "desc") as DocumentVersion[];
 
+        if (document === undefined) {
+            return null;
+        }
+
         return {...document, versions, categories};
     });
 }

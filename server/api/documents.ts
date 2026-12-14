@@ -5,13 +5,19 @@ import db from "server/db";
 import { copyAttachments, createCategory, createDocument, createDocumentVersion, createSection, createStatus, deleteCategory, deleteSection, deleteStatus, DocumentSortTerm, fetchDocument, fetchDocumentById, fetchDocumentVersion, fetchDocumentVersionById, listAttachments, listCategory, listDocuments, listSections, listStatus, removeAttachment, removeDocument, removeDocumentVersion, removePrimaryDocumentVersion, saveAttachment, setPrimaryDocumentVersion, updateCategory, updateDocument, updateDocumentVersion, updateSection, updateStatus, uploadFile, viewDocuments } from "server/repository/documents";
 import { requireRole } from "server/repository/users";
 import { toInt } from "web/util";
+import express from "express"
 // import { createAdminUser, getUserCount, validateUser } from "server/repository/users";
 
-app.get("/api/status", async (req, res) => {
+const err = (handler: (req: express.Request, res: express.Response, next: express.NextFunction) => Promise<any>) => (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    handler(req, res, next)
+    .catch(next);
+}
+
+app.get("/api/status", err(async (req, res) => {
     const {section_id, category_id} = req.query as {section_id: string, category_id: string};
     const status = await listStatus(section_id, category_id)
     return res.json({status});
-});
+}));
 
 app.post("/api/status", requireRole("admin"), async (req, res) => {
     const {name, display_name} = req.body as {name: string, display_name: string};

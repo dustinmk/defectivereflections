@@ -50,7 +50,7 @@ function AddStatusElement() {
     return <div>
         <input type="text" value={name} onChange={evt => setName(evt.target.value)}></input>
         <input type="text" value={display_name} onChange={evt => setDisplayName(evt.target.value)}></input>
-        <button><i className="fa-solid fa-plus" onClick={() => doc_store.addStatus(name, display_name)}></i></button>
+        <button onClick={() => doc_store.addStatus(name, display_name)}><i className="fa-solid fa-plus"></i></button>
     </div>
 }
 

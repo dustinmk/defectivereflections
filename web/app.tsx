@@ -24,7 +24,6 @@ export const createRoutes = () => {
             element: <HomePage />,
             errorElement: <Error404Page />,
             children: [
-                {path: "login", element: <LoginPage />},
                 {path: "articles", element: <HomePage />, children: [
                     {path: ":document_path", element: <HomePage />},
                 ]},
@@ -35,6 +34,7 @@ export const createRoutes = () => {
             path: "admin/*",
             lazy: () => import(/* webpackChunkName: "admin" */ "web/pages/admin/admin").then(m => ({ Component: m.default })),
         },
+        {path: "login", element: <LoginPage />},
     ] as RouteObject[];
 }
 

@@ -25,9 +25,28 @@ export function ArticleSelect() {
         }
     }, [show]);
 
+    const sidebar_ref = React.useRef<HTMLDivElement>(null);
+
     React.useEffect(() => {
         meta_actions.fetchMeta();
     }, [params.filter_category?.id, params.filter_section?.id]);
+
+    React.useEffect(() => {
+        const update = () => {
+            const elem = sidebar_ref.current;
+            if (!elem) return;
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const top = Math.max(elem.getBoundingClientRect().top, rem);
+            elem.style.setProperty("--sidebar-top", `${top}px`);
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, []);
 
     const [filter_status, setFilterStatus] = React.useState<Status | null>(null);
     const [sort_method, setSortMethod] = React.useState<SortMethod | null>(null);
@@ -81,7 +100,7 @@ export function ArticleSelect() {
     ].join(" ")
 
     return <div className="horiz-layout">
-        <div className={sidebar_classes} onAnimationEnd={() => !show && setCollapsed(true)}>
+        <div ref={sidebar_ref} className={sidebar_classes} onAnimationEnd={() => !show && setCollapsed(true)}>
             <PublicChooser
                 item_list={[...meta_state.section_list.values()].map(value => ({name: value.display_name, id: value.id}))}
                 value={params.filter_section}

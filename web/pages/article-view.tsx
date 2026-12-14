@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams } from "react-router";
+import { useMatch, useParams } from "react-router";
 import { MarkdownView, transformMarkdown } from "web/components/markdown-view";
 import { meta_store, selected_document_store } from "web/stores/public-document-store";
 
@@ -8,6 +8,15 @@ export default function() {
     const doc_state = selected_document_store.useState();
     const meta_state = meta_store.useState();
     const doc_actions = selected_document_store.useActions();
+    const match = useMatch("/articles/:section/:category")
+
+    const has_doc = doc_state.document.id !== null;
+    const [collapsed, setCollapsed] = React.useState(!has_doc);
+    React.useEffect(() => {
+        if (has_doc) {
+            setCollapsed(false)
+        }
+    }, [has_doc]);
 
     React.useEffect(() => {
         if (params.document_path !== undefined) {
@@ -23,9 +32,16 @@ export default function() {
     const status = meta_state.status_list.get(content.current_version.status_id || -1);
     const categories = [...meta_state.category_list.values()].map(category => meta_state.category_list.get(category.id)).filter(category => category !== undefined);
 
-    return <div className={`content-container ${doc_state.document.id === null ? "content-container--hide" : "content-container--show"}`}>
+    const classes = [
+        "content-container",
+        doc_state.document.id === null ? "content-container--hide" : "content-container--show",
+        !has_doc && collapsed ? "content-container--gone" : ""
+    ].join(" ");
+
+    return <div className={` ${classes}`} onAnimationEnd={e => e.target === e.currentTarget && !has_doc && setCollapsed(true)}>
         <div className="content-view" id="content">
-            {doc_state.document.id !== null && <>
+            {!has_doc && <>{Array.from({length: 50}, (_, i) => <h1 key={i}>&nbsp;</h1>)}</>}
+            {has_doc && <>
             <h1>{content.name}</h1>
             
             <div className="content-preamble">

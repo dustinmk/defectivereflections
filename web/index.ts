@@ -1,7 +1,7 @@
 import "./index.scss";
 
 import React from "react";
-import ReactDOM, { hydrateRoot } from "react-dom/client";
+import ReactDOM, { createRoot, hydrateRoot } from "react-dom/client";
 import { App, createRoutes } from "web/app";
 
 import { enableMapSet } from "immer";
@@ -16,4 +16,9 @@ enableMapSet();
 const router = createBrowserRouter(createRoutes())
 // ReactDOM.createRoot(root).render(React.createElement(App, {router}));
 const init_state: SerializedStores | null = window.__INITIAL_STATE__ || null;
-hydrateRoot(document.getElementsByTagName("body")[0]!, React.createElement(App, {router, init_state}));
+const app = React.createElement(App, {router, init_state});
+if (init_state !== null) {
+    hydrateRoot(document.body, app);
+} else {
+    createRoot(document.body).render(app)
+}

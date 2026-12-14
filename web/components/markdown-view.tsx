@@ -1,6 +1,7 @@
 import React from "react";
 
 import "katex/dist/katex.min.css";
+import "prism-themes/themes/prism-one-light.css";
 
 import CodeEditor from "@uiw/react-textarea-code-editor/nohighlight";
 import Markdown from "react-markdown";
@@ -21,7 +22,7 @@ export const MarkdownView = (props: {value: string, transform?: ((value: string)
             {toc.toString()}
             <Markdown
                 remarkPlugins={[RemarkMathPlugin]}
-                rehypePlugins={[RehypeKatexPlugin, RehypePrismPlus, RehypeRawPlugin]}
+                rehypePlugins={[RehypeRawPlugin, RehypeKatexPlugin, [RehypePrismPlus, { ignoreMissing: true }]]}
                 remarkRehypeOptions={{allowDangerousHtml: true}}
                 skipHtml={false}
             >{props.transform === undefined ? props.value : props.transform(props.value)}
