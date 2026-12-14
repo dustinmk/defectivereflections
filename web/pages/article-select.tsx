@@ -1,17 +1,29 @@
 import React from "react";
 import { Category, Document, Section, SORT_OPTIONS as SORT_OPTIONS, SortMethod, Status } from "common/model";
-import { Outlet, useParams } from "react-router";
+import { Outlet, useMatch, useParams } from "react-router";
 import { Link } from "react-router-dom";
-import { document_list_store, meta_store } from "web/stores/public-document-store";
+import { document_list_store, meta_store, selected_document_store, ui_store } from "web/stores/public-document-store";
 import { Chooser } from "web/components/chooser";
+import ArticleView from "./article-view";
 
 export function ArticleSelect() {
 
+    const match = useMatch("/articles/*");
     const params = useArticleParams();
     const meta_actions = meta_store.useActions();
     const meta_state = meta_store.useState();
     const doc_actions = document_list_store.useActions();
     const doc_state = document_list_store.useState();
+    const current_doc_state = selected_document_store.useState();
+    const ui_state = ui_store.useState();
+
+    const show = match !== null && !ui_state.hide_article_list;
+    const [collapsed, setCollapsed] = React.useState(!show);
+    React.useEffect(() => {
+        if (show) {
+            setCollapsed(false);
+        }
+    }, [show]);
 
     React.useEffect(() => {
         meta_actions.fetchMeta();
@@ -59,8 +71,17 @@ export function ArticleSelect() {
         return `/articles/${section === null ? "all" : section.name.toLocaleLowerCase()}/${category === null ? "all" : category.name.toLocaleLowerCase()}`;
     }
 
+    const sidebar_classes = [
+        "sidebar",
+        current_doc_state.document.id === null ? "sidebar--full" : "sidebar--side",
+        match !== null ? "sidebar--show" : "sidebar--hide",
+        ui_state.hide_article_list ? "sidebar--user-hidden" : "",
+        !show && collapsed && match === null ? "sidebar--gone" : "",
+        !show && collapsed && ui_state.hide_article_list ? "sidebar--user-gone" : ""
+    ].join(" ")
+
     return <div className="horiz-layout">
-        <div className="sidebar">
+        <div className={sidebar_classes} onAnimationEnd={() => !show && setCollapsed(true)}>
             <PublicChooser
                 item_list={[...meta_state.section_list.values()].map(value => ({name: value.display_name, id: value.id}))}
                 value={params.filter_section}
@@ -101,7 +122,7 @@ export function ArticleSelect() {
                 })}
             </div>
         </div>
-        <Outlet />
+        <ArticleView />
     </div>
 }
 
@@ -143,6 +164,7 @@ function SectionGroup({section_id, category_map}: {section_id: number, category_
 
 function DocumentItem({document}: {document: Document}) {
     const meta_state = meta_store.useState();
+    const ui_actions = ui_store.useActions();
 
     const document_version = document.versions.find(version => version.id === document.primary_document_version_id);
     const status = document_version ? meta_state.status_list.get(document_version.status_id) : null;
@@ -155,7 +177,7 @@ function DocumentItem({document}: {document: Document}) {
         {status && <span className="document-item__status">Status: {status.display_name}</span>}
     </div>
     return <li>
-        <Link to={`/articles/${document.path}`}>
+        <Link to={`/articles/${document.path}`} onClick={() => ui_actions.setHide(true)}>
             {elem}
         </Link>
     </li>

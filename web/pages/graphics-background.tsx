@@ -3,6 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/glass-text2";
 import { Graphics } from "web/graphics/graphics";
+import { selected_document_store, ui_store } from "web/stores/public-document-store";
 
 // const link_assets = [
 //     {link: "/articles/all/game%20design", label: ["Game Engine", "&Design"], model: "/assets/tank.glb", scale: 0.35, center: [1.5, 0.2, 0]},
@@ -98,7 +99,7 @@ class GraphicsBackground {
 
         document.body.addEventListener("click", evt => {
             // TODO: Filter out only buttons and content - add classes to .nav-menu > li
-            if ((evt.target as HTMLElement).closest(".nav-menu > li") || (evt.target as HTMLElement).closest(".app__content > div")) {
+            if ((evt.target as HTMLElement).closest(".nav-menu > li, .sidebar, .content-container")) {
                 return;
             }
 
@@ -175,7 +176,7 @@ class GraphicsBackground {
                 for (let line = 0; line < asset.label.length; line++) {
                     if (asset.label[line].length === 0) {
                         let text = "";
-                        for (let i = 0; i < 15; i++) {
+                        for (let i = 0; i < 10; i++) {
                             text += String.fromCharCode("0".charCodeAt(0) + (Math.random() * 74));
                         }
                         asset.label[line] = text;
@@ -295,13 +296,22 @@ class GraphicsBackground {
 
 export default function() {
     const navigate = useNavigate();
+    const ui_actions = ui_store.useActions();
+    const selected_doc_actions = selected_document_store.useActions();
     const graphics_canvas = React.useRef<HTMLCanvasElement>(null);
     const [graphics_background, setGraphicsBackground] = React.useState<GraphicsBackground | null>(null);
     const [internalPause, setInternalPause] = React.useState(pause);
 
     React.useEffect(() => {
         if (graphics_canvas.current !== null) {
-            setGraphicsBackground(new GraphicsBackground(graphics_canvas.current, (path: string) => navigate(path)));
+            setGraphicsBackground(new GraphicsBackground(
+                graphics_canvas.current,
+                (path: string) => {
+                    selected_doc_actions.clear();
+                    ui_actions.setHide(false);
+                    navigate(path);
+
+                }));
         }
 
         return () => {

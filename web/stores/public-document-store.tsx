@@ -69,6 +69,9 @@ export const selected_document_store = createStore({
         update(s => {s.document = document_result});
         const version_result = await document_api.fetch_document_version(path || "", document_result.versions.length > 0 ? document_result.versions[0].version_number : null);
         update(s => {s.document_version = version_result})
+    },
+    clear: () => {
+        update(s => ({document: EMPTY_DOCUMENT, document_version: EMPTY_DOCUMENT_VERSION}));
     }
 }));
 
@@ -78,6 +81,17 @@ export const document_list_store = createStore({
     fetchDocuments: async (filter?: {category_id?: number | string | null, section_id?: number | string |null, status_id?: number | string | null, sort_method: string | null}) => {
         const result = await document_api.list_documents(filter)
         update(d => {d.documents = result});
+    }
+}));
+
+export const ui_store = createStore({
+    hide_article_list: false
+}, update => ({
+    setHide: (do_hide: boolean) => {
+        update(d => {d.hide_article_list = do_hide});
+    },
+    toggleHide: () => {
+        update(d => {d.hide_article_list = !d.hide_article_list});
     }
 }));
 
@@ -97,7 +111,9 @@ export const StoreProvider = ({children, init_state}: React.PropsWithChildren<{i
             <meta_store.Provider>
             <selected_document_store.Provider>
             <document_list_store.Provider>
+            <ui_store.Provider>
                 {children}
+            </ui_store.Provider>
             </document_list_store.Provider>
             </selected_document_store.Provider>
             </meta_store.Provider>
@@ -117,7 +133,9 @@ export const StoreProvider = ({children, init_state}: React.PropsWithChildren<{i
         <document_list_store.Provider injected_state={{
             documents: init_state.documents
         }}>
+        <ui_store.Provider>
             {children}
+        </ui_store.Provider>
         </document_list_store.Provider>
         </selected_document_store.Provider>
         </meta_store.Provider>

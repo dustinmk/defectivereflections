@@ -16,10 +16,6 @@ export default function() {
 
     }, [params.document_path]);
 
-    if (doc_state.document.id === null) {
-        return <></>
-    }
-    
     const content = {...doc_state.document, current_version: doc_state.document_version};
 
     const word_count = content.current_version.content.split(" ").reduce((prev, elem) => prev + 1, 0);
@@ -27,8 +23,9 @@ export default function() {
     const status = meta_state.status_list.get(content.current_version.status_id || -1);
     const categories = [...meta_state.category_list.values()].map(category => meta_state.category_list.get(category.id)).filter(category => category !== undefined);
 
-    return <div className="content-container">
+    return <div className={`content-container ${doc_state.document.id === null ? "content-container--hide" : "content-container--show"}`}>
         <div className="content-view" id="content">
+            {doc_state.document.id !== null && <>
             <h1>{content.name}</h1>
             
             <div className="content-preamble">
@@ -63,6 +60,7 @@ export default function() {
                     value={content.current_version.references}
                     transform={value => transformMarkdown(value, content.current_version.attachments)}
                 />
+            </>}
             </>}
         </div>
     </div>;

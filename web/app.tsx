@@ -25,10 +25,10 @@ export const createRoutes = () => {
             errorElement: <Error404Page />,
             children: [
                 {path: "login", element: <LoginPage />},
-                {path: "articles", element: <ArticleSelect />, children: [
-                    {path: ":document_path", element: <ArticleView />},
+                {path: "articles", element: <HomePage />, children: [
+                    {path: ":document_path", element: <HomePage />},
                 ]},
-                {path: "articles/:section/:category", element: <ArticleSelect  />}
+                {path: "articles/:section/:category", element: <HomePage  />}
             ],
         },
         {   

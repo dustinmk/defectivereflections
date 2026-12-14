@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { selected_document_store, ui_store } from "web/stores/public-document-store";
 
 interface MenuItemData {
     name: string;
@@ -7,29 +8,19 @@ interface MenuItemData {
     path: string | null;
 }
 
-const menu_paths: MenuItemData[] = [
-    {name: "Articles", children: [], path: "/articles"},
-]
-
 export default function() {    
-    const [expanded_menu, setExpandedMenu] = React.useState(menu_paths[0].name);
+    const selected_doc_actions = selected_document_store.useActions();
+    const ui_actions = ui_store.useActions();
 
     return <ul className="nav-menu">
         <li>
-            <Link to="/"><i className="fa-solid fa-home"></i></Link>
+            <Link to="/" onClick={() => selected_doc_actions.clear()}><i className="fa-solid fa-home"></i></Link>
         </li>
-        {menu_paths.map(menu => {
-            return <MenuItem key={menu.name} menu={menu} expand={expanded_menu === menu.name}/>
-        })}
+        <li>
+            <Link to="/articles" onClick={() => {selected_doc_actions.clear(); ui_actions.setHide(false)}}>Articles</Link>
+        </li>
+        <li className="mobile-only">
+            <button onClick={() => ui_actions.toggleHide()}><i className="fa-solid fa-bars"></i></button>
+        </li>
     </ul>
-}
-
-function MenuItem(props: {menu: MenuItemData, expand: boolean}) {
-    if (props.menu.path === null) {
-        return <></>;
-    }
-
-    return <li>
-        <Link to={props.menu.path}>{props.menu.name}</Link>
-    </li>
 }

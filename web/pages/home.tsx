@@ -2,6 +2,7 @@ import React from "react";
 import { Outlet } from "react-router";
 
 import MainMenu from "web/pages/main-menu";
+import { ArticleSelect } from "./article-select";
 
 const GraphicsBackground = React.lazy(() => import("web/pages/graphics-background"));
 
@@ -15,7 +16,7 @@ export default function() {
         </React.Suspense>}
         <div className="app__content">
             <MainMenu />
-            <Outlet />
+            <ArticleSelect />
         </div>
     </div>
 }
