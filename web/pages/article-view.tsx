@@ -72,7 +72,7 @@ export default function() {
                 value={content.current_version.content}
                 transform={value => transformMarkdown(value, content.current_version.attachments)}
             />
-            {content.current_version.references && <>
+            {content.current_version.references && content.current_version.references.trim().length > 0 && <>
                 <h1>References</h1>
                 <MarkdownView
                     value={content.current_version.references}

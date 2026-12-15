@@ -107,7 +107,7 @@ export const transformMarkdown = (source: string, attachments: Attachment[]) => 
                 } else if (["mp3"].indexOf(extension) >= 0) {
                     return `<audio controls preload="metadata" src="${url}"></audio>`
                 } else if (["pdf", "zip", "7z", "gz", "exe"].indexOf(extension) >= 0) {
-                    return `<a href="${url}">${p1}</a>`
+                    return `<a href="${url}" ${matched_attachment?.name ? `download="${matched_attachment.name}"` : ""}>${p1}</a>`
                 }
             } else if (extension_match === null) {
                 return `<a href="${url}">${p1}</a>`

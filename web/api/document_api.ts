@@ -42,7 +42,7 @@ export const document_api = {
     remove_attachment: async (document_path: string, version_number: number, attachment_id: number) => {
         return (await del(`document/${encodeURIComponent(document_path)}/${version_number}/attachment/${attachment_id}`)).attachments as Attachment[]
     },
-    upload_file: async (file: File) => {
+    upload_file: async (file: File, on_progress?: (p: number) => void) => {
         const slice_size = 1024 * 1024;
 
         const content = await new Promise<string>((resolve, reject) => {
@@ -58,11 +58,13 @@ export const document_api = {
 
         const first_chunk = content.slice(0, slice_size);
         const path = (await post(`upload`, {content: first_chunk})).path as string;
+        on_progress && on_progress(slice_size / content.length);
 
         let start = slice_size;
         while (start < content.length) {
             await post(`upload/${path}`, {content: content.slice(start, start + slice_size)});
             start += slice_size;
+            on_progress && on_progress((start + slice_size) / content.length)
         }
 
         return path;

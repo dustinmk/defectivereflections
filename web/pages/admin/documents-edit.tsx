@@ -226,6 +226,7 @@ const UploadAttachment = () => {
     const doc_store = useAdminDocuments();
     const [name, setName] = React.useState("");
     const [file, setFile] = React.useState<File | null>(null);
+    const [progress, setProgress] = React.useState(1);
 
     const updateAttachment = async () => {
         const file = await uploadFile()
@@ -237,7 +238,7 @@ const UploadAttachment = () => {
 
     const submit = async () => {
         if (name.length > 0 && file !== null) {
-            const tmp_path = await document_api.upload_file(file);
+            const tmp_path = await document_api.upload_file(file, setProgress);
             doc_store.addAttachment(name, tmp_path);
             setName("");
             setFile(null);
@@ -248,6 +249,7 @@ const UploadAttachment = () => {
         <input value={name} onChange={evt => setName(evt.target.value)}></input>
         <button onClick={updateAttachment}>+</button>
         <button onClick={submit} disabled={name.length === 0 || file === null}>Submit</button>
+        {progress < 1 && <span>{(progress * 100).toFixed(1)}%</span>}
     </>
 }
 
