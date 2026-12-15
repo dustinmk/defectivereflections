@@ -72,7 +72,8 @@ export class GlassSphere {
         const sphere_right = vec3.normalize(vec3.create(), vec3.cross(vec3.create(), frame_params.eye_dir, [0, 1, 0]));
         const right_bound = vec3.scaleAndAdd(vec3.create(), world_center, sphere_right, radius);
         const right_screen_bound = vec4.transformMat4(vec4.create(), [...right_bound, 1.0], transform);
-        const screen_radius = right_screen_bound[0] - center[0];
+        const sphere_dist = Math.hypot(frame_params.eye_pos[0], 1.0, frame_params.eye_pos[2]);
+        const screen_radius = sphere_dist * (right_screen_bound[0] - center[0]) / center[3];
         const quad_size = [
             center[0] - screen_radius,
             (center[1] - screen_radius) / frame_params.viewport.height * frame_params.viewport.width,
