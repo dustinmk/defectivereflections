@@ -8,25 +8,33 @@ export interface AttribSpec {
     type: number
 }
 
-export function createProgram(gl: WebGLRenderingContext, args: {
+export function createProgram(gl: WebGL2RenderingContext, args: {
     vs_source: string,
     fs_source: string,
     attrib: AttribSpec[],
-    uniform: string[]
+    uniform: string[],
+    ubo?: string[]
 }) {
     const program = createShaderProgram(gl, args.vs_source, args.fs_source);
     const attrib_indexes: {[index: string]: number} = {};
     args.attrib.forEach(attrib_value => attrib_indexes[attrib_value.name] = gl.getAttribLocation(program, attrib_value.name));
-    const uniforms: {[index: string]: WebGLUniformLocation | null} = {};
-    args.uniform.forEach(uniform_name => uniforms[uniform_name] = gl.getUniformLocation(program, uniform_name));
     const stride = args.attrib.reduce((sum, attrib_value) => {
         return sum + typeToSize(gl, attrib_value.type) * attrib_value.size;
     }, 0);
+
+    const uniforms: {[index: string]: WebGLUniformLocation | null} = {};
+    args.uniform.forEach(uniform_name => uniforms[uniform_name] = gl.getUniformLocation(program, uniform_name));
+    
+    const ubos: {[index: string]: WebGLUniformLocation | null} = {};
+    if (args.ubo !== undefined) {
+        args.ubo.forEach(name => ubos[name] = gl.getUniformBlockIndex(program, name));
+    }
 
     return {
         program,
         attrib_indexes,
         uniforms,
+        ubos,
         use: () => {
             gl.useProgram(program);
             let offset = 0;
