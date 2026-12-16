@@ -1,9 +1,9 @@
 import { mat4, vec4, vec3, mat3, vec2 } from "gl-matrix";
 import { createBlankTexture, createBlankTextureR8, createDepthTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "web/graphics/gl-util";
-import glass_text_vs from "web/graphics/glass-text2.vs.glsl";
-import glass_text_fs from "web/graphics/glass-text2.fs.glsl";
-import sdf_composite_vs from "web/graphics/sdf-composite.vs.glsl";
-import sdf_composite_fs from "web/graphics/sdf-composite.fs.glsl";
+import glass_text_vs from "web/graphics/shaders/glass-text2.vs.glsl";
+import glass_text_fs from "web/graphics/shaders/glass-text2.fs.glsl";
+import sdf_composite_vs from "web/graphics/shaders/sdf-composite.vs.glsl";
+import sdf_composite_fs from "web/graphics/shaders/sdf-composite.fs.glsl";
 import { FrameParams, Viewport } from "web/graphics/graphics";
 
 // Create rendering pipeline and draw quad to start

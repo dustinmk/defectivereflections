@@ -1,9 +1,9 @@
 import { mat4, vec4, vec3, mat3 } from "gl-matrix";
 import { createBlankTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "./gl-util";
-import glass_text_vs from "./glass-text.vs.glsl";
-import glass_text_fs from "./glass-text.fs.glsl";
-import composite_vs from "./composite.vs.glsl";
-import composite_fs from "./composite.fs.glsl";
+import glass_text_vs from "./shaders/glass-text.vs.glsl";
+import glass_text_fs from "./shaders/glass-text.fs.glsl";
+import composite_vs from "./shaders/composite.vs.glsl";
+import composite_fs from "./shaders/composite.fs.glsl";
 import { FrameParams, Viewport } from "./graphics";
 
 // Create rendering pipeline and draw quad to start

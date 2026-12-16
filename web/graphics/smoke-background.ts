@@ -1,10 +1,8 @@
-import { mat4, vec4, vec3, mat3 } from "gl-matrix";
-import { createBlankTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "./gl-util";
-import smoke_background_vs from "./smoke-background.vs.glsl";
-import smoke_background_fs from "./smoke-background.fs.glsl";
-import composite_vs from "./composite.vs.glsl";
-import composite_fs from "./composite.fs.glsl";
-import { FrameParams, Viewport } from "./graphics";
+import { createProgram, ShaderProgram } from "./gl-util";
+import smoke_background_vs from "./shaders/smoke-background.vs.glsl";
+import smoke_background_fs from "./shaders/smoke-background.fs.glsl";
+
+import { FrameParams } from "./graphics";
 
 export class SmokeBackground {
     private smoke_program: ShaderProgram;
