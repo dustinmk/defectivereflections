@@ -9,6 +9,8 @@ export class GalleryGraphics {
     private readonly gl: WebGL2RenderingContext;
     public viewport: Viewport = {width: 0, height: 0};
     private frame_index = 0;
+    private last_time = 0;
+    private mouse_pos = {x: 0, y: 0}
     public camera: Camera;
 
     private room: RoomDraw;
@@ -26,6 +28,14 @@ export class GalleryGraphics {
             this.viewport = this.configureViewport(this.canvas);
             this.camera.resize(this.viewport);
         });
+
+        document.body.addEventListener("mousemove", (evt) => {
+            this.mouse_pos = {x: -1.0 + 2.0 * evt.clientX / (evt.target! as HTMLElement).clientWidth, y: 1.0 - 2.0 * evt.clientY / (evt.target! as HTMLElement).clientHeight};
+            console.log(this.mouse_pos)
+        });
+
+        this.camera.eye_pos = vec3.fromValues(0.0, 3.0, 0.0);
+        this.last_time = performance.now();
     }
 
     private configureGl(canvas: HTMLCanvasElement) {
@@ -55,10 +65,14 @@ export class GalleryGraphics {
 
     public frame() {
         const now = performance.now();
+        const dt = (now - this.last_time) / 1000.0;
+        this.last_time = now;
+
         // TODO: This math isn't right - aim to have 1/3 for each wall
         // const fov_x = 45.0 / this.viewport.height * this.viewport.width / 360.0 * 2 * Math.PI;
         // const d = 3.0 * Math.tan(fov_x / 6) * Math.tan(fov_x);
-        this.camera.eye_pos = vec3.fromValues(0.0, 3.0, 6.0);
+        const camera_target = vec3.fromValues(-2.0 * this.mouse_pos.x, 3.0 - 2.0 * this.mouse_pos.y, 6.0);
+        vec3.lerp(this.camera.eye_pos, this.camera.eye_pos, camera_target, 1.0 - Math.exp(-3.0 * dt));
         this.camera.look_pos = vec3.fromValues(0.0, 3.0, -8.0);
         this.camera.update();
 
