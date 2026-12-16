@@ -282,6 +282,66 @@ export function createPNGTexture(gl: WebGL2RenderingContext, path: string) {
     });
 }
 
+export function createTextureArray(gl: WebGL2RenderingContext, paths: string[]) {
+    const loadImage = (path: string) => {
+        return new Promise<HTMLImageElement>(resolve => {
+            const image = new Image();
+
+            image.onload = function() {
+                resolve(image)
+            }
+
+            image.src = path;
+        });
+    }
+
+    return Promise.all(paths.map(path => loadImage(path)))
+        .then(images => {
+            const max_width = images.reduce((max, img) => Math.max(max, img.naturalWidth), 0.0);
+            const max_height = images.reduce((max, img) => Math.max(max, img.naturalWidth), 0.0);
+            const levels = Math.ceil(Math.log2(Math.max(max_width, max_height)));
+
+            const texture = gl.createTexture();
+            if (texture === null) {
+                throw new Error("Couldn't create texture.");
+            }
+
+            gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
+            gl.texStorage3D(
+                gl.TEXTURE_2D_ARRAY,
+                levels,
+                gl.RGBA8,
+                max_width,
+                max_height,
+                images.length
+            );
+
+            for (let i = 0; i < images.length; i++) {
+                gl.texSubImage3D(
+                    gl.TEXTURE_2D_ARRAY,
+                    0,
+                    0, 0, i,
+                    max_width,
+                    max_height, 1,
+                    gl.RGBA,
+                    gl.UNSIGNED_BYTE,
+                    images[i]
+                );
+            }
+
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT);
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+            gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+
+            gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+
+            return texture;
+        })
+}
+
 export async function loadJSONFile(path: string) {
     const response = await fetch(path);
 

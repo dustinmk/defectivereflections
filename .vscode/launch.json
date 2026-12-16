@@ -38,6 +38,13 @@
             "url": "http://localhost:8000",
             "webRoot": "${workspaceFolder}"
         },
+        {
+            "name": "Webpack Devserver",
+            "request": "launch",
+            "type": "chrome",
+            "url": "http://localhost:8001",
+            "webRoot": "${workspaceFolder}"
+        },
         // {
         //     "runtimeArgs": [
         //         "-r", "ts-node/register",

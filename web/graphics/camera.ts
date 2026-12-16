@@ -32,6 +32,13 @@ export class Camera {
         this.perspective = mat4.perspective(mat4.create(), angle * 2.0 / aspect, aspect, 0.01, 100.0);
     }
 
+    public update() {
+        const aspect = this.viewport.width / this.viewport.height;
+        vec3.normalize(this.eye_dir, this.eye_dir);
+        this.projection = mat4.lookAt(mat4.create(), this.eye_pos, this.look_pos, [0, 1, 0]);
+        this.perspective = mat4.perspective(mat4.create(), 45.0, aspect, 0.01, 100.0);
+    }
+
     public toWorldRay(screen_ray: vec2) {
         const transform = mat4.mul(mat4.create(), this.perspective, this.projection);
         const inv_transform = mat4.invert(mat4.create(), transform);

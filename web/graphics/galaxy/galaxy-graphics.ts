@@ -40,10 +40,6 @@ export class GalaxyGraphics {
         this.viewport = this.configureViewport(canvas);
         this.camera = new Camera(this.viewport);
 
-        if (!this.gl.getExtension('EXT_color_buffer_float')) {
-            console.error('Rendering to floating point textures is not supported');
-        }
-
         this.smoke_background = new SmokeBackground(this.gl);
         this.particle_field = new ParticleField(this.gl);
         this.glass_text2 = new GlassText(this.gl, this.viewport);
@@ -174,6 +170,10 @@ export class GalaxyGraphics {
         let gl = <WebGL2RenderingContext>canvas.getContext("webgl2");
         if (gl === null) {
             gl = <WebGL2RenderingContext>canvas.getContext("experimental-webgl2");
+        }
+
+        if (!gl.getExtension('EXT_color_buffer_float')) {
+            console.error('Rendering to floating point textures is not supported');
         }
 
         return gl;

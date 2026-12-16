@@ -13,6 +13,7 @@
     "build:all": "npm run build & npm run build:server",
     "build": "rimraf dist/server & rimraf dist/web & shx cp config.json knexfile.js dist/ & cross-env NODE_ENV=development webpack -c build/webpack.config.js && mklink /J dist\\web\\attachments \"%cd%\\attachments\"",
     "build:prod": "rimraf dist/server & rimraf dist/web & cross-env NODE_ENV=production webpack -c build/webpack.config.js & npm run build:server:copy",
+    "dev:serve": "webpack serve -c build/webpack.config.js --mode development",
     "test": "mocha -r ts-node/register -r tsconfig-paths/register 'test/**/*.test.ts'",
     "deploy": "build",
     "migrate:latest": "knex --knexfile dist/knexfile.js --migrations-directory ../migrations migrate:latest",

@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 
 import MainMenu from "web/pages/main-menu";
 import { ArticleSelect } from "./article-select";
+import GalleryBackground from "./gallery-background";
 
 const GraphicsBackground = React.lazy(() => import("web/pages/galaxy-background"));
 
@@ -12,7 +13,7 @@ export default function() {
 
     return <div className="app" id="app" style={{backgroundColor: "#333956"}}>
         {mounted && <React.Suspense fallback={null}>
-            <GraphicsBackground />
+            <GalleryBackground />
         </React.Suspense>}
         <div className="app__content">
             <MainMenu />
