@@ -20,8 +20,16 @@ void main() {
 
     uv = in_uv;
     float d = max(0.00001, length(in_pos.xy));
-    float slope = a * -1.0 * exp(-k * d) * (k * cos(m * d + time) + m * sin(m * d + time));
+
     vec3 displacement = a * vec3(0.0, 0.0, exp(-k * d) * cos(m * d + time));
+    // Product rule (uv)' = u'v + uv' and chain rule f'(u) = df(u)/du * du/dx
+    float slope = a * -1.0 * exp(-k * d) * (k * cos(m * d + time) + m * sin(m * d + time));
+    
+
+    // define P = (x y h(x, y)) and d = sqrt(x^2 + y^2), then calculate h'(x, y) = h'(d) * d/dx, h'(d) * d/dy (chain rule)
+    // Tangents are defined as Tx = (dPx/dx dPy/dx dPz/dx) and Ty = (dPx/dy dPy/dy dPz/dy)
+    // Norm is cross(Tx, Ty) which is det(i j k, Tx, Ty) which is normalize(-h'(d)x/d, -h'(d)y/d, 1)
+
     vec3 ripple_normal = normalize(vec3(-slope * in_pos.x / d, -slope * in_pos.y / d, 1.0));
 
     normal = normalize(transpose(inverse(mat3(model))) * ripple_normal).xyz;
