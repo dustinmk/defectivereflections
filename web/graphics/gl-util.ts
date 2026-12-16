@@ -74,6 +74,10 @@ export function createShaderProgram(gl: WebGLRenderingContext, vs_source: string
     gl.attachShader(program, fs);
     gl.linkProgram(program);
 
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(`Couldn't link program: ${gl.getProgramInfoLog(program)}`);
+    }
+
     return program;
 }
 

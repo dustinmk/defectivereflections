@@ -2,6 +2,7 @@ import { Camera, Viewport } from "web/graphics/camera";
 import { RoomDraw } from "./room-draw";
 import { FrameParams, Scene } from "./gallery-frame";
 import { vec3 } from "gl-matrix";
+import { PaintingDraw } from "./painting-draw";
 
 
 export class GalleryGraphics {
@@ -11,6 +12,7 @@ export class GalleryGraphics {
     public camera: Camera;
 
     private room: RoomDraw;
+    private painting: PaintingDraw;
     
     public constructor(private canvas: HTMLCanvasElement) {
         this.gl = this.configureGl(canvas);
@@ -18,6 +20,7 @@ export class GalleryGraphics {
         this.camera = new Camera(this.viewport);
 
         this.room = new RoomDraw(this.gl, this.camera, this.viewport);
+        this.painting = new PaintingDraw(this.gl, this.camera, this.viewport);
 
         window.addEventListener("resize", () => {
             this.viewport = this.configureViewport(this.canvas);
@@ -68,11 +71,12 @@ export class GalleryGraphics {
         const scene: Scene = {
             light_pos: vec3.fromValues(Math.cos(performance.now() / 1000.0), 4.0, -2.0),
             light_dir: vec3.normalize(vec3.create(), vec3.fromValues(Math.cos(performance.now() / 1000.0), -1.0, 0.0)),
-            light_color: vec3.fromValues(1.0, 1.0, 1.0),
+            light_color: vec3.fromValues(1.0, 1.0 /*0.5 * (1.0 + Math.cos(performance.now() / 1000.0))*/, 1.0),
             eye_pos: this.camera.eye_pos,
         }
 
         this.room.frame(scene, frame_params);
+        this.painting.frame(scene, frame_params);
 
         this.frame_index += 1;
     }

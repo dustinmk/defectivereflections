@@ -49,17 +49,17 @@ void main() {
 
     vec3 reflect_dir = reflect(-light_diff, final_normal);
     float specular = 0.0 * pow(max(dot(view_diff, reflect_dir), 0.0), 8.0);
-    float ambient = 0.5;
+    float ambient = 0.3;
     float diffuse = dot(light_diff, final_normal);
-    float dist = 0.4 * length(light_pos - world_pos);
+    float dist = 0.3 * length(light_pos - world_pos);
     float falloff = 1.0 / max(dist * dist, 0.00001);
     float spot = max(0.0, smoothstep(-8.0, 1.0, dot(light_diff, light_dir) - 0.5));
     vec4 color = texture(textures, vec3(uv.xy, uv.z * 2.0));
     
-    color.rgb = color.rgb * falloff * spot * (ambient + diffuse + specular);
+    color.rgb = color.rgb * (ambient + falloff * spot * (diffuse + specular));
     float lum_noise = noise();
     color += lum_noise;
 
-    outColor = vec4(color.rgb, 1.0);
+    outColor = vec4(light_color * color.rgb, 1.0);
     //outColor = vec4(vec3(final_normal + 1.0) * 0.5, 1.0);
 }

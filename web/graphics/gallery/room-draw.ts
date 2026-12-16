@@ -193,6 +193,7 @@ export class RoomDraw {
             );
 
             // Don't pre-normalize - this parallelogram area-weights normals
+            // Mag of the cross product is the area of the parallelogram defined by e1, e2
             const e1 = vec3.sub(vec3.create(), v1, v0);
             const e2 = vec3.sub(vec3.create(), v2, v0);
             const norm = vec3.cross(vec3.create(), e1, e2);
@@ -200,20 +201,32 @@ export class RoomDraw {
             // Compute tangent
             const duv1 = vec2.sub(vec2.create(), uv1, uv0);
             const duv2 = vec2.sub(vec2.create(), uv2, uv0);
-            const determinant = 1.0 / (duv1[0] * duv2[1] - duv2[0] * duv1[1]);
+            const det = (duv1[0] * duv2[1] - duv2[0] * duv1[1]);
 
-            // Grahm-Schmidt solve
-            const tangent = vec3.fromValues(
-                determinant * (duv2[1] * e1[0] - duv1[1] * e2[0]),
-                determinant * (duv2[1] * e1[1] - duv1[1] * e2[1]),
-                determinant * (duv2[1] * e1[2] - duv1[1] * e2[2]),
-            );
+            let tangent: vec3;
+            let bitangent: vec3;
+            if (Math.abs(det) < 1e-8) {
+                tangent = vec3.fromValues(norm[1], norm[0], norm[2]);
+                bitangent = vec3.cross(vec3.create(), norm, tangent);
 
-            const bitangent = vec3.fromValues(
-                determinant * (duv1[0] * e2[0] - duv2[0] * e1[0]),
-                determinant * (duv1[0] * e2[1] - duv2[0] * e1[1]),
-                determinant * (duv1[0] * e2[2] - duv2[0] * e1[2]),
-            );
+            } else {
+                const inv_det = 1.0 / det;
+
+                // Express e1 = du1 * T + dv1 * B and e2 = du2 * T + dv2 * B and solve
+                // e1 and duv1 are in the same direction, and e2 / duv2 are in the same direction
+                // u is along T and v is along B
+                tangent = vec3.fromValues(
+                    inv_det * (duv2[1] * e1[0] - duv1[1] * e2[0]),
+                    inv_det * (duv2[1] * e1[1] - duv1[1] * e2[1]),
+                    inv_det * (duv2[1] * e1[2] - duv1[1] * e2[2]),
+                );
+
+                bitangent = vec3.fromValues(
+                    inv_det * (duv1[0] * e2[0] - duv2[0] * e1[0]),
+                    inv_det * (duv1[0] * e2[1] - duv2[0] * e1[1]),
+                    inv_det * (duv1[0] * e2[2] - duv2[0] * e1[2]),
+                );
+            }
 
             for (const vertex of [i0, i1, i2]) {
                 const normals = normal_list.get(vertex);
@@ -246,11 +259,19 @@ export class RoomDraw {
             if (normals.length > 0) {
                 vec3.normalize(mean_norm, mean_norm);
 
+                // Gram-Schmidt orthogonalization
+                // Subtract the component in the direction of the norm out of the tangent then normalize the remainder
+                // https://math.libretexts.org/Bookshelves/Linear_Algebra/Book%3A_Linear_Algebra_(Schilling_Nachtergaele_and_Lankham)/09%3A_Inner_product_spaces/9.05%3A_The_Gram-Schmidt_Orthogonalization_procedure#
                 vec3.scaleAndAdd(mean_tangent, mean_tangent, mean_norm, -vec3.dot(mean_tangent, mean_norm));
                 vec3.normalize(mean_tangent, mean_tangent);
 
+                // Bitangent comes from the cross product, only need the sign of the computed bitangent to reconstruct it
                 const cross = vec3.cross(vec3.create(), mean_norm, mean_tangent);
                 const w = vec3.dot(cross, mean_bitangent) < 0 ? -1.0 : 1.0;
+
+                // This is used in a T,B,N matrix - the TBN are column vectors of the new space
+                // The T/B are along the UV coordinates so that the normal map is oriented correctly
+                // You transform the normal map vector by using TBN to move the normal map from triangle-space to world-space
 
                 // Two component norm
                 result_vertices.push(
@@ -283,14 +304,14 @@ export class RoomDraw {
         if (this.room_texture === null) {
             return;
         }
-
-        this.room_program.use();
-
+        
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.viewport(0, 0, frame_params.viewport.width, frame_params.viewport.height);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.room_geometry.vertex);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.room_geometry.index);
+
+        this.room_program.use();
 
         const transform = mat4.mul(mat4.create(), frame_params.perspective, frame_params.projection);
         const inv_transform = mat4.invert(mat4.create(), transform);
@@ -299,7 +320,7 @@ export class RoomDraw {
         }
         
         gl.uniform3fv(this.room_program.uniforms.light_pos, scene.light_pos);
-        gl.uniform3fv(this.room_program.uniforms.light_dir, scene.light_pos);
+        gl.uniform3fv(this.room_program.uniforms.light_dir, scene.light_dir);
         gl.uniform3fv(this.room_program.uniforms.light_color, scene.light_color);
         gl.uniform3fv(this.room_program.uniforms.eye_pos, scene.eye_pos);
 
