@@ -1,8 +1,7 @@
-import { mat4, vec4, vec3, mat3, vec2 } from "gl-matrix";
-import { createBlankTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "./gl-util";
-import blit_quad_vs from "./shaders/blit-quad.vs.glsl";
-import blit_quad_fs from "./shaders/blit-quad.fs.glsl";
-import { FrameParams, Viewport } from "./graphics";
+import { createProgram, ShaderProgram } from "web/graphics/gl-util";
+import blit_quad_vs from "web/graphics/shaders/blit-quad.vs.glsl";
+import blit_quad_fs from "web/graphics/shaders/blit-quad.fs.glsl";
+import { FrameParams } from "./galaxy-frame";
 
 // Create rendering pipeline and draw quad to start
 // Then load in a mesh

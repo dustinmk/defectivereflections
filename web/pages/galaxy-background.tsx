@@ -1,8 +1,8 @@
-import { vec2, vec3 } from "gl-matrix";
+import { vec3 } from "gl-matrix";
 import React from "react";
 import { useNavigate } from "react-router";
-import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/glass-text2";
-import { Graphics } from "web/graphics/graphics";
+import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/galaxy/glass-text";
+import { GalaxyGraphics } from "web/graphics/galaxy/galaxy-graphics";
 import { selected_document_store, ui_store } from "web/stores/public-document-store";
 
 // const link_assets = [
@@ -35,9 +35,9 @@ for (let i = 0; i < link_assets.length; i++) {
 let pause = localStorage.getItem("pause") === "true" || false;
 
 const center_asset = {link: "/articles/all/all", center: [0.0, 0.0, 0.0], scale: 0.3}
-class GraphicsBackground {
+class GalaxyBackground {
     private last_time: number;
-    private graphics: Graphics;
+    private graphics: GalaxyGraphics;
     private mouse_pos: [number, number] = [0.0, 0.0];
     private halt = false;
     private current_logo_text = ["defective", "reflections"];
@@ -54,7 +54,7 @@ class GraphicsBackground {
         private canvas: HTMLCanvasElement,
         private navigate: (path: string) => void
     ) {
-        this.graphics = new Graphics(canvas);
+        this.graphics = new GalaxyGraphics(canvas);
         this.graphics.createFontAtlas("assets/font.json", "assets/font.png")
             .then(atlas => this.font_atlas = atlas)
 
@@ -299,12 +299,12 @@ export default function() {
     const ui_actions = ui_store.useActions();
     const selected_doc_actions = selected_document_store.useActions();
     const graphics_canvas = React.useRef<HTMLCanvasElement>(null);
-    const [graphics_background, setGraphicsBackground] = React.useState<GraphicsBackground | null>(null);
+    const [graphics_background, setGraphicsBackground] = React.useState<GalaxyBackground | null>(null);
     const [internalPause, setInternalPause] = React.useState(pause);
 
     React.useEffect(() => {
         if (graphics_canvas.current !== null) {
-            setGraphicsBackground(new GraphicsBackground(
+            setGraphicsBackground(new GalaxyBackground(
                 graphics_canvas.current,
                 (path: string) => {
                     selected_doc_actions.clear();

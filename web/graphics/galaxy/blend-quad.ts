@@ -1,8 +1,7 @@
-import { mat4, vec4, vec3, mat3, vec2 } from "gl-matrix";
-import { createBlankTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "./gl-util";
-import blend_quad_vs from "./shaders/blend-quad.vs.glsl";
-import blend_quad_fs from "./shaders/blend-quad.fs.glsl";
-import { FrameParams, Viewport } from "./graphics";
+import { createProgram, ShaderProgram } from "web/graphics/gl-util";
+import blend_quad_vs from "web/graphics/shaders/blend-quad.vs.glsl";
+import blend_quad_fs from "web/graphics/shaders/blend-quad.fs.glsl";
+import { FrameParams } from "./galaxy-frame";
 
 // Create rendering pipeline and draw quad to start
 // Then load in a mesh

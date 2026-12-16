@@ -1,12 +1,11 @@
-import { mat4, vec4, vec3, mat3 } from "gl-matrix";
-import { createFramebuffer, createIndexedStateTexture, createProgram, ShaderProgram } from "./gl-util";
-import particle_field_vs from "./shaders/particle-field.vs.glsl";
-import particle_field_fs from "./shaders/particle-field.fs.glsl";
-import particle_simulation_vs from "./shaders/particle-simulation.vs.glsl";
-import particle_simulation_fs from "./shaders/particle-simulation.fs.glsl";
-import { importGLB } from "./glb-import";
-import { FrameParams, Viewport } from "./graphics";
-import { create } from "zustand";
+import { mat4, vec3 } from "gl-matrix";
+import { createFramebuffer, createIndexedStateTexture, createProgram, ShaderProgram } from "web/graphics/gl-util";
+import particle_field_vs from "web/graphics/shaders/particle-field.vs.glsl";
+import particle_field_fs from "web/graphics/shaders/particle-field.fs.glsl";
+import particle_simulation_vs from "web/graphics/shaders/particle-simulation.vs.glsl";
+import particle_simulation_fs from "web/graphics/shaders/particle-simulation.fs.glsl";
+import { importGLB } from "web/graphics/glb-import";
+import { FrameParams } from "./galaxy-frame";
 
 // Create rendering pipeline and draw quad to start
 // Then load in a mesh

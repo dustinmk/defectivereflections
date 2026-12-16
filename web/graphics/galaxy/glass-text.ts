@@ -1,10 +1,11 @@
-import { mat4, vec4, vec3, mat3, vec2 } from "gl-matrix";
-import { createBlankTexture, createBlankTextureR8, createDepthTexture, createFramebuffer, createIndexedStateTexture, createPNGTexture, createProgram, loadJSONFile, ShaderProgram } from "web/graphics/gl-util";
+import { vec2 } from "gl-matrix";
+import { createBlankTextureR8, createDepthTexture, createFramebuffer, createProgram, ShaderProgram } from "web/graphics/gl-util";
 import glass_text_vs from "web/graphics/shaders/glass-text2.vs.glsl";
 import glass_text_fs from "web/graphics/shaders/glass-text2.fs.glsl";
 import sdf_composite_vs from "web/graphics/shaders/sdf-composite.vs.glsl";
 import sdf_composite_fs from "web/graphics/shaders/sdf-composite.fs.glsl";
-import { FrameParams, Viewport } from "web/graphics/graphics";
+import { FrameParams } from "./galaxy-frame";
+import { Viewport } from "web/graphics/camera";
 
 // Create rendering pipeline and draw quad to start
 // Then load in a mesh
@@ -31,7 +32,6 @@ interface Glyph {
         top: number;
     }
 }
-
 
 export interface FontAtlasData {
     atlas: {
@@ -85,12 +85,13 @@ export interface GlassTextInstance {
     lines: {text: string, invert: boolean}[];
 }
 
-const TEXT_DATA_UBO_BINDING = 0
+const TEXT_DATA_UBO_BINDING = 0;
 const TEXT_DATA_CHAR_LEN = 256;
 const TEXT_DATA_GLYPH_LEN = 256;
-const FLOAT_SIZE = 4
-const VEC4_SIZE = 4
-export class GlassText2 {
+const FLOAT_SIZE = 4;
+const VEC4_SIZE = 4;
+
+export class GlassText {
     private glass_text_program: ShaderProgram;
     private sdf_composite_program: ShaderProgram;
     private sdf_framebuffer: WebGLFramebuffer;

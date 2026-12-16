@@ -4,7 +4,7 @@ import { Outlet } from "react-router";
 import MainMenu from "web/pages/main-menu";
 import { ArticleSelect } from "./article-select";
 
-const GraphicsBackground = React.lazy(() => import("web/pages/graphics-background"));
+const GraphicsBackground = React.lazy(() => import("web/pages/galaxy-background"));
 
 export default function() {
     const [mounted, setMounted] = React.useState(false);

@@ -1,8 +1,7 @@
-import { createProgram, ShaderProgram } from "./gl-util";
-import smoke_background_vs from "./shaders/smoke-background.vs.glsl";
-import smoke_background_fs from "./shaders/smoke-background.fs.glsl";
-
-import { FrameParams } from "./graphics";
+import { createProgram, ShaderProgram } from "../gl-util";
+import smoke_background_vs from "web/graphics/shaders/smoke-background.vs.glsl";
+import smoke_background_fs from "web/graphics/shaders/smoke-background.fs.glsl";
+import { FrameParams } from "./galaxy-frame";
 
 export class SmokeBackground {
     private smoke_program: ShaderProgram;
