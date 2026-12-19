@@ -1,6 +1,7 @@
 import { mat4, vec3 } from "gl-matrix";
 import { Viewport } from "web/graphics/camera";
 import { ModelInstance } from "./model-draw";
+import { PaintingInstance } from "./painting-draw";
 
 
 export interface FrameParams {
@@ -16,4 +17,7 @@ export interface Scene {
     light_color: vec3;
     eye_pos: vec3;
     models: ModelInstance[];
+    paintings: PaintingInstance[];
+    time: number;
+    dt: number;
 }

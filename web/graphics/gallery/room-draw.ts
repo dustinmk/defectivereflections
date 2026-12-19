@@ -5,6 +5,11 @@ import room_vs from "web/graphics/shaders/room.vs.glsl";
 import room_fs from "web/graphics/shaders/room.fs.glsl";
 import { FrameParams, Scene } from "./gallery-frame";
 
+export interface RoomSpec {
+    width: number;
+    height: number;
+    depth: number;
+}
 interface Geometry {
     vertex: WebGLBuffer;
     index: WebGLBuffer;
@@ -28,7 +33,8 @@ export class RoomDraw {
     constructor(
         private readonly gl: WebGL2RenderingContext,
         private readonly camera: Camera,
-        private readonly viewport: Viewport
+        private readonly viewport: Viewport,
+        private readonly room_spec: RoomSpec
     ) {
         this.room_program = createProgram(this.gl, {
             vs_source: room_vs,
@@ -42,7 +48,7 @@ export class RoomDraw {
             uniform: ["textures", "eye_pos", "light_pos", "light_dir", "light_color", "projection", "perspective", "inv_transform"]
         });
 
-        this.room_geometry = this.createRoomGeometry();
+        this.room_geometry = this.createRoomGeometry(room_spec);
 
         createTextureArray(gl, [
             "assets/ceiling-color.jpg",
@@ -54,12 +60,12 @@ export class RoomDraw {
         ]).then(texture => this.room_texture = texture)
     }
 
-    private createRoomGeometry() {
+    private createRoomGeometry(room_spec: RoomSpec) {
         const gl = this.gl;
 
-        const width = 4.0;
-        const depth = 6.0;
-        const height = 1.5 * width;
+        const width = room_spec.width;
+        const depth = room_spec.depth;
+        const height = room_spec.height;
 
         // Center of forward room's floor at (0, 0, 0)
         // Extend room backwards double to account for overdraw

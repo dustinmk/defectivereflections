@@ -5,6 +5,19 @@ import picture_vs from "web/graphics/shaders/picture.vs.glsl";
 import picture_ps from "web/graphics/shaders/picture.fs.glsl";
 import { FrameParams, Scene } from "./gallery-frame";
 
+
+export interface PaintingInstance {
+    transform: mat4;
+    image_index: number;
+    ripple_start: number | null;
+}
+
+
+export interface PaintingSpec {
+    resolution: number;
+    file_paths: string[];
+}
+
 interface Geometry {
     vertex: WebGLBuffer;
     index: WebGLBuffer;
@@ -37,7 +50,8 @@ export class PaintingDraw {
     constructor(
         private readonly gl: WebGL2RenderingContext,
         private readonly camera: Camera,
-        private readonly viewport: Viewport
+        private readonly viewport: Viewport,
+        private readonly spec: PaintingSpec
     ) {
         this.picture_program = createProgram(this.gl, {
             vs_source: picture_vs,
@@ -51,14 +65,7 @@ export class PaintingDraw {
 
         this.picture_geometry = this.createPictureGeometry();
 
-        createTextureArray(gl, [
-            "assets/painting-book.png",
-            "assets/painting-computer.png",
-            "assets/painting-cube.png",
-            "assets/painting-magnifier.png",
-            "assets/painting-mirror.png",
-            "assets/painting-music.png",
-        ]).then(texture => this.picture_textures = texture)
+        createTextureArray(gl, spec.file_paths).then(texture => this.picture_textures = texture)
     }
 
     private createPictureGeometry() {
@@ -66,7 +73,7 @@ export class PaintingDraw {
 
         const width = 1.0;
         const height = 1.0 * width;
-        const resolution = 64;
+        const resolution = this.spec.resolution;
         const triangle_size = width / resolution;
 
         // Center of forward room's floor at (0, 0, 0)
@@ -119,65 +126,6 @@ export class PaintingDraw {
     public frame(scene: Scene, frame_params: FrameParams) {
         const gl = this.gl;
 
-        const offsets = [
-            Math.random(),
-            Math.random(),
-            Math.random(),
-            Math.random(),
-            Math.random(),
-            Math.random(),
-        ]
-
-        const models = [
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, 90.0, 0.0),
-                vec4.fromValues(-3.9, 3.0, 0.0, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, 90.0, 0.0),
-                vec4.fromValues(-3.9, 3.0, -4.0, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, 0.0, 0.0),
-                vec4.fromValues(-2.0, 3.0, -5.9, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, 0.0, 0.0),
-                vec4.fromValues(2.0, 3.0, -5.9, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, -90.0, 0.0),
-                vec4.fromValues(3.9, 3.0, -4.0, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-
-            mat4.fromRotationTranslationScaleOrigin(
-                mat4.create(),
-                quat.fromEuler(quat.create(), 0.0, -90.0, 0.0),
-                vec4.fromValues(3.9, 3.0, 0.0, 1.0),
-                vec4.fromValues(3.0, 3.0, 3.0, 1.0),
-                vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-            ),
-        ]
-
         if (this.picture_textures === null) {
             return;
         }
@@ -217,12 +165,12 @@ export class PaintingDraw {
         gl.uniformMatrix4fv(this.picture_program.uniforms.projection, false, frame_params.projection);
         gl.uniformMatrix4fv(this.picture_program.uniforms.perspective, false, frame_params.perspective);
 
-        for (let i = 0; i < models.length; i++) {
-            const model = models[i];
+        for (let i = 0; i < scene.paintings.length; i++) {
+            const painting = scene.paintings[i];
 
-            gl.uniformMatrix4fv(this.picture_program.uniforms.model, false, model);
-            gl.uniform1f(this.picture_program.uniforms.texture_index, (Math.floor(0.1 * (performance.now() / 1000.0) + i) % 6));
-            gl.uniform1f(this.picture_program.uniforms.ripple_amplitude, 0.05 * (Math.cos((4.0 * offsets[i] + 0.5) * 0.0001* performance.now() / 1000.0) + 1.0));
+            gl.uniformMatrix4fv(this.picture_program.uniforms.model, false, painting.transform);
+            gl.uniform1f(this.picture_program.uniforms.texture_index, painting.image_index);
+            gl.uniform1f(this.picture_program.uniforms.ripple_amplitude, painting.ripple_start === null ? 0.0 : 1.0 / (scene.time - painting.ripple_start));
 
             gl.drawElements(gl.TRIANGLES, this.picture_geometry.index_count, gl.UNSIGNED_SHORT, 0);
         }
