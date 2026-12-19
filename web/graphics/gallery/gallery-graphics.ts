@@ -1,8 +1,9 @@
 import { Camera, Viewport } from "web/graphics/camera";
 import { RoomDraw } from "./room-draw";
 import { FrameParams, Scene } from "./gallery-frame";
-import { vec3 } from "gl-matrix";
+import { mat4, quat, vec3 } from "gl-matrix";
 import { PaintingDraw } from "./painting-draw";
+import { ModelDraw, ModelSpec } from "./model-draw";
 
 
 export class GalleryGraphics {
@@ -15,14 +16,16 @@ export class GalleryGraphics {
 
     private room: RoomDraw;
     private painting: PaintingDraw;
+    private model: ModelDraw;
     
-    public constructor(private canvas: HTMLCanvasElement) {
+    public constructor(private canvas: HTMLCanvasElement, model_specs: ModelSpec[]) {
         this.gl = this.configureGl(canvas);
         this.viewport = this.configureViewport(canvas);
         this.camera = new Camera(this.viewport);
 
         this.room = new RoomDraw(this.gl, this.camera, this.viewport);
         this.painting = new PaintingDraw(this.gl, this.camera, this.viewport);
+        this.model = new ModelDraw(this.gl, this.camera, this.viewport, model_specs);
 
         window.addEventListener("resize", () => {
             this.viewport = this.configureViewport(this.canvas);
@@ -87,10 +90,12 @@ export class GalleryGraphics {
             light_dir: vec3.normalize(vec3.create(), vec3.fromValues(Math.cos(performance.now() / 1000.0), -1.0, 0.0)),
             light_color: vec3.fromValues(1.0, 1.0 /*0.5 * (1.0 + Math.cos(performance.now() / 1000.0))*/, 1.0),
             eye_pos: this.camera.eye_pos,
+            models: [{"name": "guy", transform: mat4.fromRotationTranslation(mat4.create(), quat.fromEuler(quat.create(), 0, 0, 0), vec3.fromValues(0.0, 3.0, 0.0))}]
         }
 
         this.room.frame(scene, frame_params);
         this.painting.frame(scene, frame_params);
+        this.model.frame(scene, frame_params);
 
         this.frame_index += 1;
     }

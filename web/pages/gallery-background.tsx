@@ -8,7 +8,12 @@ class Gallery {
     private halt = false;
 
     public constructor(canvas: HTMLCanvasElement) {
-        this.graphics = new GalleryGraphics(canvas);
+        this.graphics = new GalleryGraphics(canvas, [{
+            name: "guy",
+            model_file: "assets/guy.glb",
+            color_file: "assets/guy.jpg",
+            normal_file: "assets/guy.jpg"
+        }]);
         this.last_time = performance.now() / 1000.0;
 
         window.requestAnimationFrame(() => this.frame());
