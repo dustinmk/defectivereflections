@@ -15,7 +15,13 @@ export interface PaintingInstance {
 
 export interface PaintingSpec {
     resolution: number;
-    file_paths: string[];
+    paintings: {
+        file_path: string;
+        position: vec3;
+        orientation: vec3;
+        link: string;
+    }[];
+    
 }
 
 interface Geometry {
@@ -32,15 +38,6 @@ const TEXTURE_INDEX = {
 }
 
 const TEXTURE_COUNT = 2;
-
-const offsets = [
-    Math.random(),
-    Math.random(),
-    Math.random(),
-    Math.random(),
-    Math.random(),
-    Math.random(),
-]
 
 export class PaintingDraw {
     private picture_geometry: Geometry;
@@ -65,7 +62,7 @@ export class PaintingDraw {
 
         this.picture_geometry = this.createPictureGeometry();
 
-        createTextureArray(gl, spec.file_paths).then(texture => this.picture_textures = texture)
+        createTextureArray(gl, spec.paintings.map(p => p.file_path)).then(texture => this.picture_textures = texture)
     }
 
     private createPictureGeometry() {
