@@ -1,30 +1,18 @@
 import { mat4, quat, vec3, vec4 } from "gl-matrix";
 import { Scene } from "./gallery-frame";
 import { SceneSpec } from "./gallery-graphics";
+import { PaintingInstance, PaintingSpec } from "./painting-draw";
+import { del } from "web/api/api";
 
 
 export class Simulation {
     private guys: Guy[] = [];
+    private paintings: PaintingInstance[] = [];
 
     public constructor(private readonly scene_spec: SceneSpec) {
         for (let i = 0; i < 4; i++) { this.guys.push(new Guy(scene_spec)) };
-    }
 
-    public frame(scene: Scene) {
-        for (const guy of this.guys) {
-            const [pos, rot] = guy.frame(scene);
-
-            scene.models.push({
-                "name": "guy",
-                transform: mat4.fromRotationTranslation(
-                    mat4.create(),
-                    rot,
-                    pos
-                )
-            });
-        }
-
-        scene.paintings = this.scene_spec.painting_spec.paintings.map((p, i) => {
+        this.paintings = this.scene_spec.painting_spec.paintings.map((p, i) => {
             return {
                 image_index: i,
                 ripple_start: null,
@@ -37,6 +25,27 @@ export class Simulation {
                 )
             }
         });
+    }
+
+    public frame(scene: Scene) {
+        scene.paintings = this.paintings;
+
+        for (const guy of this.guys) {
+            const [pos, rot] = guy.frame(scene);
+
+            if (guy.visible) {
+                scene.models.push({
+                    "name": "guy",
+                    transform: mat4.fromRotationTranslation(
+                        mat4.create(),
+                        rot,
+                        pos
+                    )
+                });
+            }
+        }
+
+        
 
         return scene;
     }
@@ -54,6 +63,7 @@ class Guy {
     public speed = Math.random() + 0.5;
     public vel = vec3.fromValues(0.0, 0.0, 0.0);
     private action: Action | null;
+    public visible = true;
 
     public constructor(private readonly spec: SceneSpec) {
         this.pos = vec3.fromValues(
@@ -73,7 +83,13 @@ class Guy {
             this.action = next_action;
         }
 
-        return [this.pos, quat.rotationTo(quat.create(), vec3.fromValues(0.0, 0.0, 1.0), this.dir)];
+        const yaw = Math.atan2(this.dir[0], this.dir[2]);
+        const pitch = Math.asin(Math.max(-1.0, Math.min(1.0, this.dir[1])));
+        const rot = quat.create();
+        quat.rotateY(rot, rot, yaw);
+        quat.rotateX(rot, rot, -pitch);
+
+        return [this.pos, rot];
     }
 
 }
@@ -134,12 +150,29 @@ class WaitAction {
 
     public frame(scene: Scene) {
         if (scene.time > this.next_turn) {
-            this.goal_turn = vec3.normalize(vec3.create(), vec3.fromValues(2.0 * Math.random() - 1.0, 0.0, 2.0 * Math.random() - 1.0));
-            this.next_turn = scene.time + Math.random() * 1.0 + 0.25;
+
+            const t = Math.random();
+            if (t < 0.8) {
+                const target_painting = this.spec.painting_spec.paintings[Math.floor(Math.random() * this.spec.painting_spec.paintings.length)];
+                this.goal_turn = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), target_painting.position, this.guy.pos));
+            } else {
+                this.goal_turn = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), scene.eye_pos, this.guy.pos));
+            }
+
+            //this.goal_turn = vec3.normalize(vec3.create(), vec3.fromValues(2.0 * Math.random() - 1.0, 0.0, 2.0 * Math.random() - 1.0));
+            this.next_turn = scene.time + Math.random() * 1.0 + 0.5;
         }
 
         if (scene.time > this.end_wait) {
-            return new MoveAction(this.guy, scene.time, this.spec);
+            this.guy.dir[1] = 0;
+            vec3.normalize(this.guy.dir, this.guy.dir);
+
+            const t = Math.random();
+            if (t > 0.8) {
+                return new MoveAction(this.guy, scene.time, this.spec);
+            } else {
+                return new JumpAction(this.guy, this.spec, Math.floor(this.spec.painting_spec.paintings.length * Math.random()))
+            }
         }
 
         this.guy.pos[1] = Math.max(0.0, scene.dt * this.guy.vel[1] + this.guy.pos[1]);
@@ -148,8 +181,87 @@ class WaitAction {
             this.guy.vel[1] = 0.0;
         }
 
-        vec3.lerp(this.guy.dir, this.guy.dir, this.goal_turn, 1.0 - Math.exp(-8.0 * scene.dt));
+        vec3.lerp(this.guy.dir, this.guy.dir, this.goal_turn, 1.0 - Math.exp(-4.0 * scene.dt));
         vec3.normalize(this.guy.dir, this.guy.dir);
+
+        return null;
+    }
+}
+
+class JumpAction {
+    private start_pos: vec3;
+    private v0: vec3 = vec3.fromValues(0.0, 0.0, 0.0);
+    private start_wait: number | null = null;
+    private wait_time: number;
+    private exit_time: number | null = null;
+    
+    constructor(private guy: Guy, private readonly spec: SceneSpec, private painting_index: number) {
+        const painting_spec = this.spec.painting_spec.paintings[this.painting_index]
+        const painting_center = painting_spec.position;
+
+        this.start_pos = vec3.clone(guy.pos);
+        this.wait_time = Math.random() * 5.0 + 0.5;
+
+        const delta = vec3.sub(vec3.create(), painting_center, this.start_pos);
+
+        const g = 9.81;
+        const t = Math.sqrt(2.0 * delta[1] / g);
+        this.v0 = vec3.fromValues(
+            delta[0] / t,
+            g * t,
+            delta[2] / t
+        )
+    }
+
+    public frame(scene: Scene) {
+        const painting_spec = this.spec.painting_spec.paintings[this.painting_index]
+        const painting_center = painting_spec.position;
+
+        if (!this.exit_time && this.start_wait === null) {
+            
+            if (vec3.dist(painting_center, this.guy.pos) > 2.0) {
+                this.guy.dir = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), painting_center, this.guy.pos));
+            }
+
+            vec3.scaleAndAdd(this.guy.pos, this.guy.pos, this.v0, scene.dt);
+            this.v0[1] -= 9.81 * scene.dt;
+
+            const painting_floor = vec3.clone(painting_center);
+            painting_floor[1] = 0.0;
+            if (
+                this.guy.pos[0] < -this.spec.room_spec.width - 0.0
+                || this.guy.pos[0] > this.spec.room_spec.width + 0.0
+                || this.guy.pos[2] < -this.spec.room_spec.depth - 0.0
+                || this.guy.pos[2] > this.spec.room_spec.depth + 0.0
+
+            ) {
+                scene.paintings[this.painting_index].ripple_start = scene.time;
+                this.start_wait = scene.time;
+                this.guy.visible = false;
+            }
+
+        } else if (!this.exit_time && this.start_wait !== null && scene.time > this.start_wait + this.wait_time) {
+            this.guy.pos = vec3.clone(painting_center);
+            const rad = painting_spec.orientation[1] / 360 * 2 * Math.PI;
+            this.guy.dir = vec3.fromValues(
+                Math.sin(rad),
+                0.0,
+                Math.cos(rad)
+            )
+            this.exit_time = scene.time;
+            scene.paintings[this.painting_index].ripple_start = scene.time;
+            this.guy.visible = true;
+
+        } else if (this.exit_time && this.guy.pos[1] > 0.001) {
+            vec3.scaleAndAdd(this.guy.pos, this.guy.pos, this.guy.dir, this.guy.speed * scene.dt);
+            const fall_time = scene.time - this.exit_time;
+            this.guy.pos[0] += this.guy.dir[0] * this.guy.speed * scene.dt;
+            this.guy.pos[1] = Math.max(0.0, painting_center[1] - 0.5 * 9.81 * fall_time * fall_time);
+            this.guy.pos[2] += this.guy.dir[2] * this.guy.speed * scene.dt;
+
+        } else if (this.exit_time) {
+            return new MoveAction(this.guy, scene.time, this.spec);
+        }
 
         return null;
     }

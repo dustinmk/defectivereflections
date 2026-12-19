@@ -2,7 +2,7 @@ import { Camera, Viewport } from "web/graphics/camera";
 import { RoomDraw, RoomSpec } from "./room-draw";
 import { FrameParams, Scene } from "./gallery-frame";
 import { mat4, quat, vec3 } from "gl-matrix";
-import { PaintingDraw, PaintingSpec } from "./painting-draw";
+import { PaintingDraw, GallerySpec } from "./painting-draw";
 import { ModelDraw, ModelSpec } from "./model-draw";
 import { createBlankTexture, createFramebuffer } from "../gl-util";
 import { BlitQuad } from "./blit-quad";
@@ -11,7 +11,7 @@ import { BlitQuad } from "./blit-quad";
 export interface SceneSpec {
     room_spec: RoomSpec;
     model_specs: ModelSpec[];
-    painting_spec: PaintingSpec;
+    painting_spec: GallerySpec;
 }
 
 export class GalleryGraphics {

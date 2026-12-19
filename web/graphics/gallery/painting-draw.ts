@@ -14,14 +14,15 @@ export interface PaintingInstance {
 
 
 export interface PaintingSpec {
+    file_path: string;
+    position: vec3;
+    orientation: vec3;
+    link: string;
+}
+
+export interface GallerySpec {
     resolution: number;
-    paintings: {
-        file_path: string;
-        position: vec3;
-        orientation: vec3;
-        link: string;
-    }[];
-    
+    paintings: PaintingSpec[];
 }
 
 interface Geometry {
@@ -48,7 +49,7 @@ export class PaintingDraw {
         private readonly gl: WebGL2RenderingContext,
         private readonly camera: Camera,
         private readonly viewport: Viewport,
-        private readonly spec: PaintingSpec
+        private readonly spec: GallerySpec
     ) {
         this.picture_program = createProgram(this.gl, {
             vs_source: picture_vs,
@@ -167,7 +168,7 @@ export class PaintingDraw {
 
             gl.uniformMatrix4fv(this.picture_program.uniforms.model, false, painting.transform);
             gl.uniform1f(this.picture_program.uniforms.texture_index, painting.image_index);
-            gl.uniform1f(this.picture_program.uniforms.ripple_amplitude, painting.ripple_start === null ? 0.0 : 1.0 / (scene.time - painting.ripple_start));
+            gl.uniform1f(this.picture_program.uniforms.ripple_amplitude, painting.ripple_start === null ? 0.0 : 0.2 * Math.exp(-2.0 * (scene.time - painting.ripple_start)));
 
             gl.drawElements(gl.TRIANGLES, this.picture_geometry.index_count, gl.UNSIGNED_SHORT, 0);
         }

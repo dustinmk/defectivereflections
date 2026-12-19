@@ -55,13 +55,13 @@ class Gallery {
                     {
                         file_path: "assets/painting-music.png",
                         position: vec3.fromValues(3.9, 3.0, 0.0),
-                        orientation: vec3.fromValues(0, 90.0, 0.0),
+                        orientation: vec3.fromValues(0, -90.0, 0.0),
                         link: ""
                     },
                     {
                         file_path: "assets/painting-computer.png",
                         position: vec3.fromValues(3.9, 3.0, -4.0),
-                        orientation: vec3.fromValues(0, 90.0, 0.0),
+                        orientation: vec3.fromValues(0, -90.0, 0.0),
                         link: ""
                     }
                 ]
