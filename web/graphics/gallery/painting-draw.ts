@@ -184,7 +184,7 @@ export class PaintingDraw {
 
         gl.enable(gl.DEPTH_TEST)
 
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame_params.framebuffer);
         gl.viewport(0, 0, frame_params.viewport.width, frame_params.viewport.height);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.picture_geometry.vertex);

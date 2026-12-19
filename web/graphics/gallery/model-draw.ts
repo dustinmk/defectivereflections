@@ -101,7 +101,7 @@ export class ModelDraw {
             return;
         }
         
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame_params.framebuffer);
         gl.viewport(0, 0, frame_params.viewport.width, frame_params.viewport.height);
 
         // Need for vertex attribute set??

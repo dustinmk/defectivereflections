@@ -4,6 +4,8 @@ import { FrameParams, Scene } from "./gallery-frame";
 import { mat4, quat, vec3 } from "gl-matrix";
 import { PaintingDraw } from "./painting-draw";
 import { ModelDraw, ModelSpec } from "./model-draw";
+import { createBlankTexture, createFramebuffer } from "../gl-util";
+import { BlitQuad } from "./blit-quad";
 
 
 export class GalleryGraphics {
@@ -15,8 +17,11 @@ export class GalleryGraphics {
     public camera: Camera;
 
     private room: RoomDraw;
+    private room_framebuffer: WebGLFramebuffer;
+    private room_texture: WebGLTexture;
     private painting: PaintingDraw;
     private model: ModelDraw;
+    private blit: BlitQuad;
     
     public constructor(private canvas: HTMLCanvasElement, model_specs: ModelSpec[]) {
         this.gl = this.configureGl(canvas);
@@ -26,6 +31,9 @@ export class GalleryGraphics {
         this.room = new RoomDraw(this.gl, this.camera, this.viewport);
         this.painting = new PaintingDraw(this.gl, this.camera, this.viewport);
         this.model = new ModelDraw(this.gl, this.camera, this.viewport, model_specs);
+        this.blit = new BlitQuad(this.gl);
+
+        [this.room_framebuffer, this.room_texture] = this.createRoomFramebuffer(this.viewport);
 
         window.addEventListener("resize", () => {
             this.viewport = this.configureViewport(this.canvas);
@@ -39,6 +47,24 @@ export class GalleryGraphics {
 
         this.camera.eye_pos = vec3.fromValues(0.0, 3.0, 0.0);
         this.last_time = performance.now();
+    }
+
+    private createRoomFramebuffer(viewport: Viewport) {
+        const room_framebuffer = createFramebuffer(this.gl);
+        const room_texture = createBlankTexture(this.gl, viewport.width, viewport.height);
+        this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, room_framebuffer);
+        this.gl.framebufferTexture2D(
+            this.gl.FRAMEBUFFER,
+            this.gl.COLOR_ATTACHMENT0,
+            this.gl.TEXTURE_2D,
+            room_texture,
+            0);
+        this.gl.drawBuffers([this.gl.COLOR_ATTACHMENT0]);
+        if (this.gl.checkFramebufferStatus(this.gl.FRAMEBUFFER) !== this.gl.FRAMEBUFFER_COMPLETE) {
+            console.error("Framebuffer is not complete");
+        }
+
+        return [room_framebuffer, room_texture];
     }
 
     private configureGl(canvas: HTMLCanvasElement) {
@@ -82,7 +108,8 @@ export class GalleryGraphics {
         const frame_params: FrameParams = {
             viewport: this.viewport,
             projection: this.camera.projection,
-            perspective: this.camera.perspective
+            perspective: this.camera.perspective,
+            framebuffer: null
         }
 
         const scene: Scene = {
@@ -93,7 +120,13 @@ export class GalleryGraphics {
             models: [{"name": "guy", transform: mat4.fromRotationTranslation(mat4.create(), quat.fromEuler(quat.create(), 0, 0, 0), vec3.fromValues(0.0, 3.0, 0.0))}]
         }
 
+        frame_params.framebuffer = this.room_framebuffer;
         this.room.frame(scene, frame_params);
+
+        frame_params.framebuffer = null;
+        this.blit.frame(frame_params, this.room_texture, false);
+
+        
         this.painting.frame(scene, frame_params);
         this.model.frame(scene, frame_params);
 

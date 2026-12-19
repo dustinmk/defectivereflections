@@ -7,6 +7,7 @@ export interface FrameParams {
     projection: mat4;
     perspective: mat4;
     viewport: Viewport;
+    framebuffer: WebGLFramebuffer | null;
 }
 
 export interface Scene {
