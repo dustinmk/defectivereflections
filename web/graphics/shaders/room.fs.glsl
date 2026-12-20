@@ -71,5 +71,5 @@ void main() {
     color *= mix(0.65, 1.0, ao);
 
     outColor = vec4(light_color * color.rgb, 1.0);
-    //outColor = vec4(vec3(final_normal + 1.0) * 0.5, 1.0);
+    // outColor = vec4(vec3(final_normal + 1.0) * 0.5, 1.0);
 }

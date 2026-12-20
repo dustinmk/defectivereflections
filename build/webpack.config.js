@@ -100,6 +100,7 @@ const common_config = {
 
 const web_config = {...common_config, ...{
     entry: "./web/index.ts",
+    name: "web",
     output: {
         path: path.resolve(root, "dist", "web"),
         publicPath: "/",
@@ -171,6 +172,7 @@ const web_config = {...common_config, ...{
 const server_config = {...common_config, ...{
     entry: "./server/index.ts",
     target: "node",
+    name: "server",
     module: {
         rules: [...module_rules,
             {

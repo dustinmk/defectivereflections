@@ -1,4 +1,4 @@
-import { mat4, quat, vec2, vec4 } from "gl-matrix";
+import { mat4, quat, vec2, vec3, vec4 } from "gl-matrix";
 import { createBlankTextureR8, createDepthTexture, createFramebuffer, createProgram, ShaderProgram } from "web/graphics/gl-util";
 import glass_text_vs from "web/graphics/shaders/glass-text-transform.vs.glsl";
 import glass_text_fs from "web/graphics/shaders/glass-text-transform.fs.glsl";
@@ -16,6 +16,14 @@ import { computeText, FontAtlas, GlassTextInstance, TextMetrics } from "../compu
 
 // This is a really thin and not really re-usable piece of code, specifically for this one purpose. Consider refactoring/
 // borrowing from other projects if need more complexity
+
+export interface TextSpec {
+    text: string,
+    invert: boolean,
+    rotation: number,
+    position: vec3,
+    size: number
+}
 
 const TEXT_DATA_UBO_BINDING = 0;
 const TEXT_DATA_CHAR_LEN = 256;

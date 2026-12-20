@@ -12,7 +12,7 @@ import { StoreProvider, SerializedStores } from "web/stores/public-document-stor
 import { EMPTY_DOCUMENT_VERSION, EMPTY_DOCUMENT } from "common/model";
 import { fetchDocument, fetchDocumentVersion, listCategory, listDocuments, listSections, listStatus } from "./repository/documents";
 
-const root_template = fs.readFileSync("web/index.html").toString("utf8");
+
 const handler = createStaticHandler(createRoutes());
 
 app.use(express.static(path.resolve(process.cwd(), "web"), { index: false }));
@@ -153,6 +153,7 @@ const ssr_response = async (
     res: express.Response,
     init_stores: SerializedStores
 ) => {
+    const root_template = fs.readFileSync("web/index.html").toString("utf8");
     const r = /^(.*\<body\>)(.*)(\<\/body\>.*)$/s;
     const splits = root_template.match(r);
     if (splits === null || splits.length < 4) {

@@ -51,12 +51,12 @@ export class RoomDraw {
         this.room_geometry = this.createRoomGeometry(room_spec);
 
         createTextureArray(gl, [
-            "assets/ceiling-color.jpg",
-            "assets/ceiling-normal.jpg",
-            "assets/wall-color.jpg",
-            "assets/wall-normal.jpg",
-            "assets/wood-color.jpg",
-            "assets/wood-normal.jpg",
+            "/assets/ceiling-color.jpg",
+            "/assets/ceiling-normal.jpg",
+            "/assets/wall-color.jpg",
+            "/assets/wall-normal.jpg",
+            "/assets/wood-color.jpg",
+            "/assets/wood-normal.jpg",
         ]).then(texture => this.room_texture = texture)
     }
 

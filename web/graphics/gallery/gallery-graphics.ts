@@ -6,14 +6,19 @@ import { PaintingDraw, GallerySpec } from "./painting-draw";
 import { ModelDraw, ModelSpec } from "./model-draw";
 import { createBlankTexture, createDepthTexture, createFramebuffer, createPNGTexture, loadJSONFile } from "../gl-util";
 import { BlitQuad } from "./blit-quad";
-import { GlassText } from "./glass-text";
-import { FontAtlas } from "../compute-text";
+import { GlassText, TextSpec } from "./glass-text";
+import { FontAtlas, GlassTextInstance } from "../compute-text";
 
 
 export interface SceneSpec {
     room_spec: RoomSpec;
     model_specs: ModelSpec[];
     painting_spec: GallerySpec;
+    text_spec: TextSpec[];
+    font_spec: {
+        image_path: string;
+        atlas_path: string;
+    };
 }
 
 export class GalleryGraphics {
@@ -36,7 +41,7 @@ export class GalleryGraphics {
     private glass_text: GlassText;
     private font_atlas: FontAtlas | null = null;
     
-    public constructor(private canvas: HTMLCanvasElement, spec: SceneSpec) {
+    public constructor(private canvas: HTMLCanvasElement, private spec: SceneSpec) {
         this.gl = this.configureGl(canvas);
         this.viewport = this.configureViewport(canvas);
         this.camera = new Camera(this.viewport);
@@ -47,7 +52,7 @@ export class GalleryGraphics {
         this.blit = new BlitQuad(this.gl);
         this.glass_text = new GlassText(this.gl, this.viewport);
 
-        this.createFontAtlas("assets/font.json", "assets/font.png")
+        this.createFontAtlas(spec.font_spec.image_path, spec.font_spec.atlas_path)
             .then(atlas => this.font_atlas = atlas);
 
         [this.room_framebuffer, this.room_texture] = this.createRoomFramebuffer(this.viewport);
@@ -63,8 +68,8 @@ export class GalleryGraphics {
 
     public async createFontAtlas(atlas_path: string, image_path: string) {
         const [png, font] = await Promise.all([
-            createPNGTexture(this.gl, "/assets/font.png"),
-            loadJSONFile("/assets/font.json")
+            createPNGTexture(this.gl, this.spec.font_spec.image_path),
+            loadJSONFile(this.spec.font_spec.atlas_path)
         ])
         
         return {
@@ -177,120 +182,26 @@ export class GalleryGraphics {
 
         this.blit.frame(frame_params, this.scene_texture, this.scene_depth);
 
-        this.glass_text.frame(scene, frame_params, this.font_atlas, [
-                {
+        const text_instances: GlassTextInstance[] = [
+            ...this.spec.text_spec.map(t => {
+                return {
                     lines: [
-                        {text: "First line, Second line", invert: false}
+                        {text: t.text, invert: t.invert}
                     ],
-                    em: 16.0,
+                    em: t.size,
                     bottom_center: [0.0, 0.0],
                     transform: mat4.fromRotationTranslationScaleOrigin(
                         mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 90,0),
-                        vec4.fromValues(-3.85, 2.5, -1.0, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "Other Stuff", invert: false}
-                    ],
-                    em: 16.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 90,0),
-                        vec4.fromValues(-3.85, 2.5, -5.0, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "Some Things", invert: false}
-                    ],
-                    em: 16.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 0,0),
-                        vec4.fromValues(-1.0, 2.5, -5.85, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "Music Reviews", invert: false}
-                    ],
-                    em: 16.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 0,0),
-                        vec4.fromValues(3.0, 2.5, -5.85, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "Programming", invert: false}
-                    ],
-                    em: 16.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, -90,0),
-                        vec4.fromValues(3.85, 2.5, -3.0, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "Essays", invert: false}
-                    ],
-                    em: 16.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, -90,0),
-                        vec4.fromValues(3.85, 2.5, 1.0, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "defective", invert: false}
-                    ],
-                    em: 24.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 0,0),
-                        vec4.fromValues(0.0, 5.6, -5.9, 1.0),
-                        vec4.fromValues(1.0, 1.0, 1.0, 1.0),
-                        vec4.fromValues(0.0, 0.0, 0.0, 1.0)
-                    )
-                },
-                {
-                    lines: [
-                        {text: "reflections", invert: true}
-                    ],
-                    em: 24.0,
-                    bottom_center: [0.0, 0.0],
-                    transform: mat4.fromRotationTranslationScaleOrigin(
-                        mat4.create(),
-                        quat.fromEuler(quat.create(), 0, 0,0),
-                        vec4.fromValues(2.0, 5.6, -5.9, 1.0),
+                        quat.fromEuler(quat.create(), 0, t.rotation, 0),
+                        vec4.fromValues(t.position[0], t.position[1], t.position[2], 1.0),
                         vec4.fromValues(1.0, 1.0, 1.0, 1.0),
                         vec4.fromValues(0.0, 0.0, 0.0, 1.0)
                     )
                 }
-            ]);
+            })
+        ]
+
+        this.glass_text.frame(scene, frame_params, this.font_atlas, text_instances);
 
         this.frame_index += 1;
     }

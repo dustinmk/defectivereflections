@@ -18,7 +18,7 @@ export class Simulation {
                 ripple_start: null,
                 transform: mat4.fromRotationTranslationScaleOrigin(
                     mat4.create(),
-                    quat.fromEuler(quat.create(), p.orientation[0], p.orientation[1], p.orientation[2]),
+                    quat.fromEuler(quat.create(), 0.0, p.orientation[1], 0.0),
                     p.position,
                     vec4.fromValues(3.0, 3.0, 3.0, 1.0),
                     vec4.fromValues(0.0, 0.0, 0.0, 1.0)
@@ -90,10 +90,12 @@ class Guy {
     public visible = true;
 
     public constructor(private readonly spec: SceneSpec) {
+        const spawn_x = spec.room_spec.width - 0.5;
+        const spawn_z = spec.room_spec.depth - 0.5;
         this.pos = vec3.fromValues(
-            Math.random() * 2.0 * spec.room_spec.width - spec.room_spec.width,
+            Math.random() * 2.0 * spawn_x - spawn_x,
             0.0,
-            Math.random() * 2.0 * spec.room_spec.depth - spec.room_spec.depth)
+            -1.0 * Math.random() * spawn_z)
         this.action = null;
     }
 
@@ -134,11 +136,23 @@ class MoveAction implements Action {
             return new WaitAction(this.guy, scene.time, this.spec);
         }
 
+        const max_x = this.spec.room_spec.width - 0.5;
+        const min_x = -1.0 * max_x;
+        const min_z = -1.0 * (this.spec.room_spec.depth - 0.5);
+        const max_z = 0.0 ; //this.spec.room_spec.depth / 2.0;
+
         let new_pos = vec3.scaleAndAdd(vec3.create(), this.guy.pos, this.guy.dir, scene.dt);
-        if (new_pos[0] < -1.0 * this.spec.room_spec.width || new_pos[0] > this.spec.room_spec.width) {
-            this.guy.dir[0] = -1.0 * this.guy.dir[0];
-        } else if (new_pos[2] < -1.0 * this.spec.room_spec.depth || new_pos[2] > this.spec.room_spec.depth) {
-            this.guy.dir[2] = -1.0 * this.guy.dir[2];
+        if (new_pos[0] < min_x) {
+            this.guy.dir[0] = Math.abs(this.guy.dir[0])
+        }
+        if (new_pos[0] > max_x) {
+            this.guy.dir[0] = -1.0 * Math.abs(this.guy.dir[0])
+        }
+        if (new_pos[2] < min_z) {
+            this.guy.dir[2] = Math.abs(this.guy.dir[2])
+        }
+        if (new_pos[2] > max_z) {
+            this.guy.dir[2] = -1.0 * Math.abs(this.guy.dir[2])
         }
         
         const peak_height = 0.5;

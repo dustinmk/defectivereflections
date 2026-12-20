@@ -3,6 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { Scene } from "web/graphics/gallery/gallery-frame";
 import { GalleryGraphics, SceneSpec } from "web/graphics/gallery/gallery-graphics";
+import { TextSpec } from "web/graphics/gallery/glass-text";
 import { Simulation } from "web/graphics/gallery/simulation";
 
 class Gallery {
@@ -14,74 +15,7 @@ class Gallery {
     private scene_spec: SceneSpec;
 
     public constructor(canvas: HTMLCanvasElement, private navigate: (path: string) => void) {
-        this.scene_spec = {
-            room_spec: {
-                width: 4.0,
-                height: 6.0,
-                depth: 6.0
-            },
-            model_specs: [
-                {
-                    name: "lamp",
-                    model_file: "assets/lamp.glb",
-                    color_file: "assets/lamp.jpg",
-                    normal_file: "assets/lamp.jpg"
-                },
-                {
-                    name: "baseboard",
-                    model_file: "assets/baseboard.glb",
-                    color_file: "assets/ceiling-color.jpg",
-                    normal_file: "assets/ceiling-color.jpg"
-                },
-                {
-                    name: "guy",
-                    model_file: "assets/guy.glb",
-                    color_file: "assets/guy.jpg",
-                    normal_file: "assets/guy.jpg"
-                }
-            ],
-            painting_spec: {
-                resolution: 64,
-                paintings: [
-                    {
-                        file_path: "assets/painting-book.png",
-                        position: vec3.fromValues(-3.9, 3.0, 0.0),
-                        orientation: vec3.fromValues(0, 90.0, 0.0),
-                        link: "/articles"
-                    },
-                    {
-                        file_path: "assets/painting-cube.png",
-                        position: vec3.fromValues(-3.9, 3.0, -4.0),
-                        orientation: vec3.fromValues(0, 90.0, 0.0),
-                        link: ""
-                    },
-                    {
-                        file_path: "assets/painting-magnifier.png",
-                        position: vec3.fromValues(-2.0, 3.0, -5.9),
-                        orientation: vec3.fromValues(0, 0.0, 0.0),
-                        link: ""
-                    },
-                    {
-                        file_path: "assets/painting-mirror.png",
-                        position: vec3.fromValues(2.0, 3.0, -5.9),
-                        orientation: vec3.fromValues(0, 0.0, 0.0),
-                        link: ""
-                    },
-                    {
-                        file_path: "assets/painting-music.png",
-                        position: vec3.fromValues(3.9, 3.0, 0.0),
-                        orientation: vec3.fromValues(0, -90.0, 0.0),
-                        link: ""
-                    },
-                    {
-                        file_path: "assets/painting-computer.png",
-                        position: vec3.fromValues(3.9, 3.0, -4.0),
-                        orientation: vec3.fromValues(0, -90.0, 0.0),
-                        link: ""
-                    }
-                ]
-            }
-        };
+        this.scene_spec = this.buildSceneSpec(canvas);
 
         this.graphics = new GalleryGraphics(canvas, this.scene_spec);
         this.simulation = new Simulation(this.scene_spec);
@@ -143,6 +77,202 @@ class Gallery {
         window.requestAnimationFrame(() => this.frame());
     }
 
+    private buildSceneSpec(canvas: HTMLCanvasElement): SceneSpec {
+        const aspect_ratio = canvas.clientWidth / canvas.clientHeight;
+        const vertical_orientation = aspect_ratio < 1.0;
+        const text_multiplier = 1.0 - 0.2 * Math.abs(aspect_ratio - 1.0)
+
+        const room_spec = vertical_orientation
+            ? {
+                width: 2.0,
+                height: 9.0,
+                depth: 6.0
+            } : {
+                width: 4.0,
+                height: 6.0,
+                depth: 6.0
+            };
+
+        const paintings = [
+            {
+                file_path: "/assets/painting-book.png",
+                title: "Books",
+                link: "/articles"
+            },
+            {
+                file_path: "/assets/painting-cube.png",
+                title: "Something",
+                link: ""
+            },
+            {
+                file_path: "/assets/painting-magnifier.png",
+                title: "Research",
+                link: ""
+            },
+            {
+                file_path: "/assets/painting-mirror.png",
+                title: "Essays",
+                link: ""
+            },
+            {
+                file_path: "/assets/painting-music.png",
+                title: "Music",
+                link: ""
+            },
+            {
+                file_path: "/assets/painting-computer.png",
+                title: "Programming",
+                link: ""
+            }
+        ];
+
+        const painting_pos = vertical_orientation
+        ? [
+            {
+                position: vec3.fromValues(-1.99, 2.5, -4.0),
+                rotation: 90.0,
+                text_pos: vec3.fromValues(-1.98, 2.0, -5.0)
+            },
+            {
+                position: vec3.fromValues(-1.99, 6.0, -4.0),
+                rotation: 90.0,
+                text_pos: vec3.fromValues(-1.98, 5.5, -5.0)
+            },
+            {
+                position: vec3.fromValues(0.0, 2.5, -5.99),
+                rotation: 0.0,
+                text_pos: vec3.fromValues(1.0, 2.0, -5.98)
+            },
+            {
+                position: vec3.fromValues(0.0, 6.0, -5.99),
+                rotation: 0.0,
+                text_pos: vec3.fromValues(1.0, 5.5, -5.98)
+            },
+            {
+                position: vec3.fromValues(1.99, 2.5, -4.0),
+                rotation: -90.0,
+                text_pos: vec3.fromValues(1.98, 2.0, -3.0)
+            },
+            {
+                position: vec3.fromValues(1.99, 6.0, -4.0),
+                rotation: -90.0,
+                text_pos: vec3.fromValues(1.98, 5.5, -3.0)
+            }
+        ] : [
+            {
+                position: vec3.fromValues(-3.99, 3.0, 0.0),
+                rotation: 90.0,
+                text_pos: vec3.fromValues(-3.98, 2.5, -1.0)
+            },
+            {
+                position: vec3.fromValues(-3.99, 3.0, -3.5),
+                rotation: 90.0,
+                text_pos: vec3.fromValues(-3.98, 2.5, -4.5)
+            },
+            {
+                position: vec3.fromValues(-1.75, 3.0, -5.99),
+                rotation: 0.0,
+                text_pos: vec3.fromValues(-0.75, 2.5, -5.98)
+            },
+            {
+                position: vec3.fromValues(1.75, 3.0, -5.99),
+                rotation: 0.0,
+                text_pos: vec3.fromValues(2.75, 2.5, -5.98)
+            },
+            {
+                position: vec3.fromValues(3.99, 3.0, 0.0),
+                rotation: -90.0,
+                text_pos: vec3.fromValues(3.98, 2.5, -2.5)
+            },
+            {
+                position: vec3.fromValues(3.99, 3.0, -3.5),
+                rotation: -90.0,
+                text_pos: vec3.fromValues(3.98, 2.5, 1.0)
+            }
+        ];
+
+        const text_spec: TextSpec[] = (vertical_orientation
+        ? [
+            {
+                text: "defective",
+                invert: false,
+                rotation: 0.0,
+                position: vec3.fromValues(1.0, 9.1, -5.9),
+                size: 16.0 * text_multiplier
+            },
+            {
+                text: "reflections",
+                invert: true,
+                rotation: 0.0,
+                position: vec3.fromValues(1.0, 8.6, -5.9),
+                size: 16.0 * text_multiplier
+            }
+        ] : [
+            {
+                text: "defective",
+                invert: false,
+                rotation: 0.0,
+                position: vec3.fromValues(0.0, 5.6, -5.9),
+                size: 24.0 * text_multiplier
+            },
+            {
+                text: "reflections",
+                invert: true,
+                rotation: 0.0,
+                position: vec3.fromValues(2.0, 5.6, -5.9),
+                size: 24.0 * text_multiplier
+            }
+        ]).concat(...paintings.map((p, i) => {
+                return {
+                    text: p.title,
+                    invert: false,
+                    rotation: painting_pos[i].rotation,
+                    position: painting_pos[i].text_pos,
+                    size: 16.0 * text_multiplier
+                } as TextSpec
+            })
+        );
+
+        return {
+            font_spec: {
+                image_path: "/assets/font.png",
+                atlas_path: "/assets/font.json"
+            },
+            text_spec,
+            room_spec,
+            model_specs: [
+                {
+                    name: "lamp",
+                    model_file: "/assets/lamp.glb",
+                    color_file: "/assets/lamp.jpg",
+                    normal_file: "/assets/lamp.jpg"
+                },
+                {
+                    name: "baseboard",
+                    model_file: "/assets/baseboard.glb",
+                    color_file: "/assets/ceiling-color.jpg",
+                    normal_file: "/assets/ceiling-color.jpg"
+                },
+                {
+                    name: "guy",
+                    model_file: "/assets/guy.glb",
+                    color_file: "/assets/guy.jpg",
+                    normal_file: "/assets/guy.jpg"
+                }
+            ],
+            painting_spec: {
+                resolution: 64,
+                paintings: paintings.map((p, i) => {
+                    return {
+                        ...p,
+                        position: painting_pos[i].position,
+                        orientation: vec3.fromValues(0.0, painting_pos[i].rotation, 0.0)
+                    }
+                })
+            }
+        };
+    }
+
     private mouseIntersects() {
         const [ray_start, ray_dir] = this.graphics.camera.toWorldRay([this.mouse_pos.x, this.mouse_pos.y]);
         for (let i = 0; i < this.scene_spec.painting_spec.paintings.length; i++) {
@@ -190,12 +320,12 @@ class Gallery {
 
         const camera = this.graphics.camera;
 
-        // TODO: This math isn't right - aim to have 1/3 for each wall
-        // const fov_x = 45.0 / this.viewport.height * this.viewport.width / 360.0 * 2 * Math.PI;
-        // const d = 3.0 * Math.tan(fov_x / 6) * Math.tan(fov_x);
-        const camera_target = vec3.fromValues(-2.0 * this.mouse_pos.x, 3.0 - 2.0 * this.mouse_pos.y, 6.0);
+        const aspect = this.graphics.viewport.width / this.graphics.viewport.height;
+        const fov_y = 45.0 / 360.0 * 2 * Math.PI;
+        const dist = this.scene_spec.room_spec.width / (aspect * Math.tan(fov_y / 2.0));
+        const camera_target = vec3.fromValues(-2.0 * this.mouse_pos.x, 3.0 - 2.0 * this.mouse_pos.y, 0.5 * this.scene_spec.room_spec.depth + (aspect > 1.0 ? 1.0 : 0.5) * dist);
         vec3.lerp(camera.eye_pos, camera.eye_pos, camera_target, 1.0 - Math.exp(-3.0 * dt));
-        camera.look_pos = vec3.fromValues(0.0, 3.0, -8.0);
+        camera.look_pos = vec3.fromValues(0.0, this.scene_spec.room_spec.height / 2.0, -1.0 * this.scene_spec.room_spec.depth);
         camera.update();
 
         const intersect_index = this.mouseIntersects()
@@ -205,7 +335,7 @@ class Gallery {
             document.body.style.cursor = "auto";
         }
 
-        const lamp_pivot = vec3.fromValues(0.0, 6.0, -2.0);
+        const lamp_pivot = vec3.fromValues(0.0, this.scene_spec.room_spec.height, -2.0);
         const cord_length = 1.0;
         const theta = 0.4 * Math.sin(now);
         const light_dir = vec3.fromValues(Math.sin(theta), -Math.cos(theta), 0.0);
