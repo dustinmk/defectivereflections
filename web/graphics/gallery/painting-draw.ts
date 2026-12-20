@@ -58,7 +58,7 @@ export class PaintingDraw {
                 {name: "in_pos", type: gl.FLOAT, size: 3},
                 {name: "in_uv", type: gl.FLOAT, size: 2}
             ],
-            uniform: ["texture_index", "ripple_amplitude", "time", "textures", "eye_pos", "light_pos", "light_dir", "light_color", "model", "projection", "perspective"]
+            uniform: ["highlight", "texture_index", "ripple_amplitude", "time", "textures", "eye_pos", "light_pos", "light_dir", "light_color", "model", "projection", "perspective"]
         });
 
         this.picture_geometry = this.createPictureGeometry();
@@ -168,6 +168,7 @@ export class PaintingDraw {
 
             gl.uniformMatrix4fv(this.picture_program.uniforms.model, false, painting.transform);
             gl.uniform1f(this.picture_program.uniforms.texture_index, painting.image_index);
+            gl.uniform1f(this.picture_program.uniforms.highlight, i === scene.intersected_painting ? 1.0 : 0.0);
             gl.uniform1f(this.picture_program.uniforms.ripple_amplitude, painting.ripple_start === null ? 0.0 : 0.2 * Math.exp(-2.0 * (scene.time - painting.ripple_start)));
 
             gl.drawElements(gl.TRIANGLES, this.picture_geometry.index_count, gl.UNSIGNED_SHORT, 0);

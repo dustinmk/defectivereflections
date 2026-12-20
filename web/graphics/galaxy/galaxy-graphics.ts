@@ -4,9 +4,10 @@ import { createBlankTexture, createDepthTexture, createFramebuffer, createPNGTex
 import { GlassSphere } from "./glass-sphere";
 import { BlendQuad } from "./blend-quad";
 import { BlitQuad } from "./blit-quad";
-import { FontAtlas, GlassText } from "./glass-text";
+import { GlassText } from "./glass-text";
 import { Camera, Viewport } from "web/graphics/camera";
 import { DrawQueue, FrameParams } from "./galaxy-frame";
+import { FontAtlas } from "../compute-text";
 
 
 export class GalaxyGraphics {

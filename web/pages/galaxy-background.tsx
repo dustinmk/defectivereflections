@@ -1,7 +1,7 @@
 import { vec3 } from "gl-matrix";
 import React from "react";
 import { useNavigate } from "react-router";
-import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/galaxy/glass-text";
+import { computeText, FontAtlas, GlassTextInstance } from "web/graphics/compute-text";
 import { GalaxyGraphics } from "web/graphics/galaxy/galaxy-graphics";
 import { selected_document_store, ui_store } from "web/stores/public-document-store";
 

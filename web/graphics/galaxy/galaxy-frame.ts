@@ -1,5 +1,5 @@
 import { mat4, vec3 } from "gl-matrix";
-import { FontAtlas, GlassTextInstance } from "./glass-text";
+import { FontAtlas, GlassTextInstance } from "../compute-text";
 import { Viewport } from "web/graphics/camera";
 
 export interface FrameParams {

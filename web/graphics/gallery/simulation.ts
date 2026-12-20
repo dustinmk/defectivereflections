@@ -30,6 +30,32 @@ export class Simulation {
     public frame(scene: Scene) {
         scene.paintings = this.paintings;
 
+        scene.models.push({
+            name: "baseboard",
+            transform: mat4.fromRotationTranslationScale(
+                mat4.create(),
+                quat.fromEuler(quat.create(), 0.0, 0.0, 0.0),
+                vec3.fromValues(-this.scene_spec.room_spec.width, 0.0, this.scene_spec.room_spec.depth),
+                vec3.fromValues(1.0, 1.0, 2 * this.scene_spec.room_spec.depth)
+            )
+        }, {
+            name: "baseboard",
+            transform: mat4.fromRotationTranslationScale(
+                mat4.create(),
+                quat.fromEuler(quat.create(), 0.0, 180, 0.0),
+                vec3.fromValues(this.scene_spec.room_spec.width, 0.0, -this.scene_spec.room_spec.depth),
+                vec3.fromValues(1.0, 1.0, 2 * this.scene_spec.room_spec.depth)
+            )
+        }, {
+            name: "baseboard",
+            transform: mat4.fromRotationTranslationScale(
+                mat4.create(),
+                quat.fromEuler(quat.create(), 0.0, -90.0, 0.0),
+                vec3.fromValues(-this.scene_spec.room_spec.width, 0.0, -this.scene_spec.room_spec.depth),
+                vec3.fromValues(1.0, 1.0, 2 * this.scene_spec.room_spec.width)
+            )
+        })
+
         for (const guy of this.guys) {
             const [pos, rot] = guy.frame(scene);
 
@@ -44,8 +70,6 @@ export class Simulation {
                 });
             }
         }
-
-        
 
         return scene;
     }

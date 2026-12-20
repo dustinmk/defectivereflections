@@ -36,7 +36,7 @@ export class Camera {
         const aspect = this.viewport.width / this.viewport.height;
         vec3.normalize(this.eye_dir, this.eye_dir);
         this.projection = mat4.lookAt(mat4.create(), this.eye_pos, this.look_pos, [0, 1, 0]);
-        this.perspective = mat4.perspective(mat4.create(), 45.0, aspect, 0.01, 100.0);
+        this.perspective = mat4.perspective(mat4.create(), 45.0 / 360.0 * 2 * Math.PI, aspect, 0.01, 100.0);
     }
 
     public toWorldRay(screen_ray: vec2) {

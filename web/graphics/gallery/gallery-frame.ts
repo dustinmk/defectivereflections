@@ -9,6 +9,8 @@ export interface FrameParams {
     perspective: mat4;
     viewport: Viewport;
     framebuffer: WebGLFramebuffer | null;
+    scene_texture: WebGLTexture | null;
+    scene_depth: WebGLTexture | null;
 }
 
 export interface Scene {
@@ -18,6 +20,7 @@ export interface Scene {
     eye_pos: vec3;
     models: ModelInstance[];
     paintings: PaintingInstance[];
+    intersected_painting: number | null;
     time: number;
     dt: number;
 }

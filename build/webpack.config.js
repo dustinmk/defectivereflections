@@ -133,6 +133,7 @@ const web_config = {...common_config, ...{
             patterns: [
                 { from: "assets/**/*.glb", to: "" },
                 { from: "assets/**/*.png", to: "" },
+                { from: "assets/**/*.jpg", to: "" },
                 { from: "assets/**/*.json", to: "" },
                 { from: "assets/**/*.webp", to: "" },
             ]

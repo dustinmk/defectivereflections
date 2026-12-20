@@ -142,6 +142,7 @@ export class ModelDraw {
             gl.uniform1f(this.model_program.uniforms.texture_index, resource.color_texture_index);
             gl.bindBuffer(gl.ARRAY_BUFFER, resource.vertex_buffer);
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, resource.index_buffer);
+            this.model_program.use();
             gl.drawElements(gl.TRIANGLES, resource.index_count, gl.UNSIGNED_SHORT, 0);
         }
     }

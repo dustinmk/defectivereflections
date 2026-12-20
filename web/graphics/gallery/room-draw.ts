@@ -45,7 +45,7 @@ export class RoomDraw {
                 {name: "in_norm", type: gl.FLOAT, size: 2},
                 {name: "in_tangent", type: gl.FLOAT, size: 4},
             ],
-            uniform: ["textures", "eye_pos", "light_pos", "light_dir", "light_color", "projection", "perspective", "inv_transform"]
+            uniform: ["room_dim", "textures", "eye_pos", "light_pos", "light_dir", "light_color", "projection", "perspective", "inv_transform"]
         });
 
         this.room_geometry = this.createRoomGeometry(room_spec);
@@ -329,6 +329,7 @@ export class RoomDraw {
         gl.uniform3fv(this.room_program.uniforms.light_dir, scene.light_dir);
         gl.uniform3fv(this.room_program.uniforms.light_color, scene.light_color);
         gl.uniform3fv(this.room_program.uniforms.eye_pos, scene.eye_pos);
+        gl.uniform3fv(this.room_program.uniforms.room_dim, vec3.fromValues(this.room_spec.width, this.room_spec.height, this.room_spec.depth));
 
         gl.uniformMatrix4fv(this.room_program.uniforms.projection, false, frame_params.projection);
         gl.uniformMatrix4fv(this.room_program.uniforms.perspective, false, frame_params.perspective);
