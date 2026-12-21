@@ -49,6 +49,8 @@ class GalaxyBackground {
         x1: number,
         y1: number
     }> = [];
+    private listeners: {[index: string]: (evt: any) => any} = {}
+    private resize_observer: ResizeObserver;
 
     public constructor(
         private canvas: HTMLCanvasElement,
@@ -58,70 +60,70 @@ class GalaxyBackground {
         this.graphics.createFontAtlas("assets/font.json", "assets/font.png")
             .then(atlas => this.font_atlas = atlas)
 
-        document.body.addEventListener("mousemove", evt => {
-            this.mouse_pos = [
-                evt.clientX / document.body.clientWidth * 2.0 - 1.0,
-                -1.0 * (evt.clientY / document.body.clientHeight * 2.0 - 1.0)
-            ];
-        });
-
-        document.body.addEventListener("touchstart", evt => {
-            evt.preventDefault();
-            
-            const touch = evt.touches.item(0);
-            if (touch !== null) {
+        this.listeners = {
+            mousemove: (evt: MouseEvent) => {
                 this.mouse_pos = [
-                    touch.clientX / document.body.clientWidth * 2.0 - 1.0,
-                    -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    evt.clientX / document.body.clientWidth * 2.0 - 1.0,
+                    -1.0 * (evt.clientY / document.body.clientHeight * 2.0 - 1.0)
                 ];
-            }
-        })
+            },
+            touchmove: (evt: TouchEvent) => {
+                evt.preventDefault();
 
-        document.body.addEventListener("touchmove", evt => {
-            evt.preventDefault();
-
-            const touch = evt.touches.item(0);
-            if (touch !== null) {
-                this.mouse_pos = [
-                    touch.clientX / document.body.clientWidth * 2.0 - 1.0,
-                    -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
-                ];
-            }
-        })
-
-        document.body.addEventListener("touchend", evt => {
-
-        })
-
-        document.body.addEventListener("touchcancel", evt => {
-
-        })
-
-        document.body.addEventListener("click", evt => {
-            // TODO: Filter out only buttons and content - add classes to .nav-menu > li
-            if ((evt.target as HTMLElement).closest(".nav-menu > li, .sidebar, .content-container")) {
-                return;
-            }
-
-            if ((evt.target as HTMLElement).closest(".admin")) {
-                return;
-            }
-
-            const i = this.mouseIntersectsText();
-            if (i !== null) {
-                if (link_assets[i].link.length > 0) {
-                    navigate(link_assets[i].link);
+                const touch = evt.touches.item(0);
+                if (touch !== null) {
+                    this.mouse_pos = [
+                        touch.clientX / document.body.clientWidth * 2.0 - 1.0,
+                        -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    ];
                 }
-            }
-            
-            for (const path of [center_asset, ...link_assets]) {
-                if (this.mouseIntersects(path.center, path.scale)) {
-                    if (path.link.length > 0) {
-                        navigate(path.link);
+            },
+            touchstart: (evt: TouchEvent) => {
+                evt.preventDefault();
+                
+                const touch = evt.touches.item(0);
+                if (touch !== null) {
+                    this.mouse_pos = [
+                        touch.clientX / document.body.clientWidth * 2.0 - 1.0,
+                        -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    ];
+                }
+            },
+            click: (evt: PointerEvent) => {
+                if ((evt.target as HTMLElement).closest(".nav-menu > li, .sidebar, .content-container")) {
+                    return;
+                }
+
+                if ((evt.target as HTMLElement).closest(".admin")) {
+                    return;
+                }
+
+                const i = this.mouseIntersectsText();
+                if (i !== null) {
+                    if (link_assets[i].link.length > 0) {
+                        navigate(link_assets[i].link);
+                    }
+                }
+                
+                for (const path of [center_asset, ...link_assets]) {
+                    if (this.mouseIntersects(path.center, path.scale)) {
+                        if (path.link.length > 0) {
+                            navigate(path.link);
+                        }
                     }
                 }
             }
-        })
+        }
+
+        for (const key of Object.keys(this.listeners)) {
+            document.body.addEventListener(key, this.listeners[key]);
+        }
+
+        this.resize_observer = new ResizeObserver((elements) => {
+            this.graphics.resize();
+        });
+
+        this.resize_observer.observe(document.body);
 
         this.last_time = performance.now();
 
@@ -290,7 +292,12 @@ class GalaxyBackground {
 
     public doHalt() {
         this.halt = true;
-        pause = true;
+
+        for (const key of Object.keys(this.listeners)) {
+            document.body.addEventListener(key, this.listeners[key]);
+        }
+
+        this.resize_observer.disconnect();
     }
 }
 
@@ -303,29 +310,32 @@ export default function() {
     const [internalPause, setInternalPause] = React.useState(pause);
 
     React.useEffect(() => {
-        if (graphics_canvas.current !== null) {
-            setGraphicsBackground(new GalaxyBackground(
-                graphics_canvas.current,
-                (path: string) => {
-                    selected_doc_actions.clear();
-                    ui_actions.setHide(false);
-                    navigate(path);
-
-                }));
+        if (graphics_canvas.current === null) {
+            return;
         }
+
+        const background = new GalaxyBackground(
+            graphics_canvas.current,
+            (path: string) => {
+                selected_doc_actions.clear();
+                ui_actions.setHide(false);
+                navigate(path);
+
+            }
+        );
+        
+        setGraphicsBackground(background);
 
         return () => {
-            if (graphics_background) {
-                graphics_background.doHalt();
-            }
+            background.doHalt();
         }
 
-    }, [graphics_canvas.current])
+    }, [])
 
     return <>
         <canvas ref={graphics_canvas} style={{width: "100%", height: "100%", zIndex: 0, position: "fixed"}} />
         <button
-            style={{position: "absolute", zIndex: "10000"}}
+            style={{position: "absolute", right: "0", zIndex: "10000", opacity: "30%"}}
             onClick={() => {
                 if (!pause) {
                     pause = true;

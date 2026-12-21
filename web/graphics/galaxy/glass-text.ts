@@ -57,6 +57,10 @@ export class GlassText {
     }
 
     public resize(viewport: Viewport) {
+        this.gl.deleteFramebuffer(this.sdf_framebuffer);
+        this.gl.deleteTexture(this.sdf_framebuffer_tex);
+        this.gl.deleteTexture(this.sdf_framebuffer_depth);
+
         [this.sdf_framebuffer, this.sdf_framebuffer_tex, this.sdf_framebuffer_depth] = this.createSdfFramebuffer(viewport);
     }
 

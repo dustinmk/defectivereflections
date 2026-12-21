@@ -717,6 +717,30 @@ pre {
     display: none;
 }
 
+.background-controls {
+    position: fixed;
+    z-index: 1000;
+    & > * {
+        padding: 0;
+    }
+    opacity: 30%;
+    cursor: pointer;
+}
+
+.attributions {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: transparent;
+    cursor: pointer;
+
+    & > * {
+        background-color: transparent;
+        margin: 0;
+    }
+}
+
 @media (max-width: 70rem) {
     .horiz-layout {
         position: relative;

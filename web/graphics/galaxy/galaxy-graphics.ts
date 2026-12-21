@@ -54,17 +54,31 @@ export class GalaxyGraphics {
         [this.refract_base_framebuffer, this.refract_base_texture, this.refract_base_depth] = this.createRefractBaseFramebuffer(this.viewport);
 
         this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+    }
 
-        window.addEventListener("resize", () => {
-            this.viewport = this.configureViewport(this.canvas);
-            this.camera.resize(this.viewport);
-            this.glass_text2.resize(this.viewport);
+    public resize() {
+        this.viewport = this.configureViewport(this.canvas);
+        this.camera.resize(this.viewport);
+        this.glass_text2.resize(this.viewport);
 
-            [this.particle_framebuffer, this.particle_texture, this.particle_depth] = this.createParticleFramebuffer(this.viewport);
-            [this.smoke_framebuffer, this.smoke_texture] = this.createSmokeFramebuffer(this.viewport);
-            [this.scene_framebuffer, this.scene_texture] = this.createSceneFramebuffer(this.viewport);
-            [this.refract_base_framebuffer, this.refract_base_texture, this.refract_base_depth] = this.createRefractBaseFramebuffer(this.viewport);
-        })
+        this.gl.deleteFramebuffer(this.particle_framebuffer);
+        this.gl.deleteTexture(this.particle_texture);
+        this.gl.deleteTexture(this.particle_depth);
+
+        this.gl.deleteFramebuffer(this.smoke_framebuffer);
+        this.gl.deleteTexture(this.smoke_texture);
+
+        this.gl.deleteFramebuffer(this.scene_framebuffer);
+        this.gl.deleteTexture(this.scene_texture);
+
+        this.gl.deleteFramebuffer(this.refract_base_framebuffer);
+        this.gl.deleteTexture(this.refract_base_texture);
+        this.gl.deleteTexture(this.refract_base_depth);
+
+        [this.particle_framebuffer, this.particle_texture, this.particle_depth] = this.createParticleFramebuffer(this.viewport);
+        [this.smoke_framebuffer, this.smoke_texture] = this.createSmokeFramebuffer(this.viewport);
+        [this.scene_framebuffer, this.scene_texture] = this.createSceneFramebuffer(this.viewport);
+        [this.refract_base_framebuffer, this.refract_base_texture, this.refract_base_depth] = this.createRefractBaseFramebuffer(this.viewport);
     }
 
     public async createFontAtlas(atlas_path: string, image_path: string) {
@@ -183,12 +197,12 @@ export class GalaxyGraphics {
     private configureViewport(canvas: HTMLCanvasElement) {
         canvas.width = canvas.clientWidth;
         canvas.height = canvas.clientHeight;
-        window.onresize = () => {
-            this.viewport.width = canvas.clientWidth;
-            this.viewport.height = canvas.clientHeight;
-            canvas.width = canvas.clientWidth;
-            canvas.height = canvas.clientHeight;
-        }
+        // window.onresize = () => {
+        //     this.viewport.width = canvas.clientWidth;
+        //     this.viewport.height = canvas.clientHeight;
+        //     canvas.width = canvas.clientWidth;
+        //     canvas.height = canvas.clientHeight;
+        // }
 
         return {
             width: canvas.clientWidth,

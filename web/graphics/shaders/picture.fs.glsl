@@ -41,7 +41,7 @@ void main() {
     vec3 final_normal = normal;
 
     vec3 reflect_dir = reflect(-light_diff, final_normal);
-    float specular = 10.0 * pow(max(dot(view_diff, reflect_dir), 0.0), 4.0);
+    float specular = 10.0 * pow(max(dot(view_diff, reflect_dir), 0.0), 8.0);
     float ambient = 0.5;
     float diffuse = 4.0 * max(dot(light_diff, final_normal), 0.0);
     float dist = 0.3 * length(light_pos - world_pos);

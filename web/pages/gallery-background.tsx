@@ -6,6 +6,44 @@ import { GalleryGraphics, SceneSpec } from "web/graphics/gallery/gallery-graphic
 import { TextSpec } from "web/graphics/gallery/glass-text";
 import { Simulation } from "web/graphics/gallery/simulation";
 
+const paintings = [
+    {
+        file_path: "/assets/painting-programming.jpg",
+        title: "Programming",
+        link: "/articles/all/programming",
+        attribution: "Zdzisław Beksiński"
+    },
+    {
+        file_path: "/assets/painting-music.jpg",
+        title: "Music",
+        link: "",
+        attribution: "Victor Bregada"
+    },
+    {
+        file_path: "/assets/painting-everything.jpg",
+        title: "Home",
+        link: "/articles/all/all",
+        attribution: "Hieronymus Bosch"
+    },
+    {
+        file_path: "/assets/painting-books.jpg",
+        title: "Philosophy",
+        link: "/articles/essays/philosophy",
+        attribution: "Archimboldo"
+    },
+    {
+        file_path: "/assets/painting-essay.jpg",
+        title: "Essays",
+        link: "",
+        attribution: "Robert Venosa"
+    },
+    {
+        file_path: "/assets/painting-game.jpg",
+        title: "Game Dev",
+        link: "",
+        attribution: "W. Krogman"
+    }
+];
 class Gallery {
     private graphics: GalleryGraphics;
     private simulation: Simulation;
@@ -13,6 +51,8 @@ class Gallery {
     private mouse_pos = {x: 0, y: 0};
     private halt = false;
     private scene_spec: SceneSpec;
+    private listeners: {[index: string]: (evt: any) => any} = {};
+    private resize_observer: ResizeObserver;
 
     public constructor(canvas: HTMLCanvasElement, private navigate: (path: string) => void) {
         this.scene_spec = this.buildSceneSpec(canvas);
@@ -22,64 +62,66 @@ class Gallery {
 
         this.last_time = performance.now() / 1000.0;
 
-        document.body.addEventListener("mousemove", evt => {
-            this.mouse_pos = {
-                x: evt.clientX / document.body.clientWidth * 2.0 - 1.0,
-                y: -1.0 * (evt.clientY / document.body.clientHeight * 2.0 - 1.0)
-            };
-        });
-
-        document.body.addEventListener("touchstart", evt => {
-            evt.preventDefault();
-            
-            const touch = evt.touches.item(0);
-            if (touch !== null) {
+        this.listeners = {
+            mousemove: (evt: MouseEvent) => {
                 this.mouse_pos = {
-                    x: touch.clientX / document.body.clientWidth * 2.0 - 1.0,
-                    y: -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    x: evt.clientX / document.body.clientWidth * 2.0 - 1.0,
+                    y: -1.0 * (evt.clientY / document.body.clientHeight * 2.0 - 1.0)
                 };
-            }
-        })
+            },
+            touchstart: (evt: TouchEvent) => {
+                evt.preventDefault();
+                
+                const touch = evt.touches.item(0);
+                if (touch !== null) {
+                    this.mouse_pos = {
+                        x: touch.clientX / document.body.clientWidth * 2.0 - 1.0,
+                        y: -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    };
+                }
+            },
+            touchmove: (evt: TouchEvent) => {
+                evt.preventDefault();
 
-        document.body.addEventListener("touchmove", evt => {
-            evt.preventDefault();
+                const touch = evt.touches.item(0);
+                if (touch !== null) {
+                    this.mouse_pos = {
+                        x: touch.clientX / document.body.clientWidth * 2.0 - 1.0,
+                        y: -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
+                    };
+                }
+            },
+            click: (evt: PointerEvent) => {
+                if ((evt.target as HTMLElement).closest(".nav-menu > li, .sidebar, .content-container")) {
+                    return;
+                }
 
-            const touch = evt.touches.item(0);
-            if (touch !== null) {
-                this.mouse_pos = {
-                    x: touch.clientX / document.body.clientWidth * 2.0 - 1.0,
-                    y: -1.0 * (touch.clientY / document.body.clientHeight * 2.0 - 1.0)
-                };
-            }
-        });
+                if ((evt.target as HTMLElement).closest(".admin")) {
+                    return;
+                }
 
-        document.body.addEventListener("click", evt => {
-            // TODO: Filter out only buttons and content - add classes to .nav-menu > li
-            if ((evt.target as HTMLElement).closest(".nav-menu > li, .sidebar, .content-container")) {
-                return;
-            }
-
-            if ((evt.target as HTMLElement).closest(".admin")) {
-                return;
-            }
-
-            const i = this.mouseIntersects();
-            if (i !== null) {
-                const link = this.scene_spec.painting_spec.paintings[i].link;
-                if (link.length > 0) {
-                    navigate(link);
+                const i = this.mouseIntersects();
+                if (i !== null) {
+                    const link = this.scene_spec.painting_spec.paintings[i].link;
+                    if (link.length > 0) {
+                        navigate(link);
+                    }
                 }
             }
-        });
+        }
+        
+        for (const key of Object.keys(this.listeners)) {
+            document.body.addEventListener(key, this.listeners[key])
+        }
 
-        const resize_observer = new ResizeObserver(entries => {
+        this.resize_observer = new ResizeObserver(entries => {
             const new_spec = this.buildSceneSpec(canvas);
             Object.assign(this.scene_spec, new_spec);
             this.simulation.resize();
             this.graphics.resize();
         });
 
-        resize_observer.observe(document.body);
+        this.resize_observer.observe(document.body);
 
         this.graphics.camera.eye_pos = vec3.fromValues(0.0, 3.0, 0.0);
 
@@ -102,38 +144,7 @@ class Gallery {
                 depth: 6.0
             };
 
-        const paintings = [
-            {
-                file_path: "/assets/painting-book.png",
-                title: "Books",
-                link: "/articles"
-            },
-            {
-                file_path: "/assets/painting-cube.png",
-                title: "Something",
-                link: ""
-            },
-            {
-                file_path: "/assets/painting-magnifier.png",
-                title: "Research",
-                link: ""
-            },
-            {
-                file_path: "/assets/painting-mirror.png",
-                title: "Essays",
-                link: ""
-            },
-            {
-                file_path: "/assets/painting-music.png",
-                title: "Music",
-                link: ""
-            },
-            {
-                file_path: "/assets/painting-computer.png",
-                title: "Programming",
-                link: ""
-            }
-        ];
+        
 
         const painting_pos = vertical_orientation
         ? [
@@ -191,12 +202,12 @@ class Gallery {
             {
                 position: vec3.fromValues(3.99, 3.0, 0.0),
                 rotation: -90.0,
-                text_pos: vec3.fromValues(3.98, 2.5, -2.5)
+                text_pos: vec3.fromValues(3.98, 2.5, 1.0)
             },
             {
                 position: vec3.fromValues(3.99, 3.0, -3.5),
                 rotation: -90.0,
-                text_pos: vec3.fromValues(3.98, 2.5, 1.0)
+                text_pos: vec3.fromValues(3.98, 2.5, -2.5)
             }
         ];
 
@@ -381,6 +392,10 @@ class Gallery {
 
     public doHalt() {
         this.halt = true;
+        for (const key of Object.keys(this.listeners)) {
+            document.body.removeEventListener(key, this.listeners[key])
+        }
+        this.resize_observer.disconnect();
     }
 }
 
@@ -389,22 +404,39 @@ export default function() {
     const [background, setBackgound] = React.useState<Gallery | null>(null);
     const navigate = useNavigate();
 
+    const [expand_attributions, setExpandAttributions] = React.useState(false);
+
     React.useEffect(() => {
-        if (canvas_ref.current !== null && background === null) {
-            setBackgound(new Gallery(
-                canvas_ref.current,
-                navigate
-            ));
+        if (canvas_ref.current === null) {
+            return;
         }
+
+        const gallery_background = new Gallery(
+            canvas_ref.current,
+            navigate
+        );
+
+        setBackgound(gallery_background);
 
         return () => {
-            if (background) {
-                background.doHalt();
-            }
+            gallery_background.doHalt();
         }
-    }, [canvas_ref.current]);
+    }, []);
 
     return <>
+        <div className="attributions">
+            {expand_attributions && paintings.map(p => {
+                return <p>{p.title}: {p.attribution}</p>
+            })}
+            <p onClick={() => {
+                setExpandAttributions(true);
+                const handler = () => {
+                    setExpandAttributions(false)
+                    document.body.removeEventListener("click", handler);
+                }
+                document.body.addEventListener("click", handler);
+            }}>Attributions</p>
+        </div>
         <canvas ref={canvas_ref} style={{width: "100%", height: "100%", zIndex: 0, position: "fixed"}} />
     </>
 }
