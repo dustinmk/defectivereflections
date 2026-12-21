@@ -1,6 +1,6 @@
 #version 300 es
 
-uniform vec4 text_rects[256];
+uniform vec4 text_rects[128];
 
 uniform mat4 model;
 uniform mat4 perspective;
