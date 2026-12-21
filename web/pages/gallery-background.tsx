@@ -274,10 +274,10 @@ class Gallery {
                     normal_file: "/assets/ceiling-color.jpg"
                 },
                 {
-                    name: "guy",
-                    model_file: "/assets/guy.glb",
-                    color_file: "/assets/guy.jpg",
-                    normal_file: "/assets/guy.jpg"
+                    name: "grok",
+                    model_file: "/assets/grok.glb",
+                    color_file: "/assets/grok.jpg",
+                    normal_file: "/assets/grok.jpg"
                 }
             ],
             painting_spec: {
