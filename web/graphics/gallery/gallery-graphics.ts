@@ -58,12 +58,27 @@ export class GalleryGraphics {
         [this.room_framebuffer, this.room_texture] = this.createRoomFramebuffer(this.viewport);
         [this.scene_framebuffer, this.scene_texture, this.scene_depth] = this.createSceneFramebuffer(this.viewport);
 
-        window.addEventListener("resize", () => {
-            this.viewport = this.configureViewport(this.canvas);
-            this.camera.resize(this.viewport);
-        });
-
         this.last_time = performance.now();
+    }
+
+    public resize() {
+        const new_viewport = this.configureViewport(this.canvas);
+        Object.assign(this.viewport, new_viewport);
+        this.camera.resize(this.viewport);
+
+        this.gl.deleteFramebuffer(this.room_framebuffer);
+        this.gl.deleteTexture(this.room_texture);
+        this.gl.deleteFramebuffer(this.scene_framebuffer);
+        this.gl.deleteTexture(this.scene_texture);
+        this.gl.deleteTexture(this.scene_depth);
+        
+        [this.room_framebuffer, this.room_texture] = this.createRoomFramebuffer(this.viewport);
+        [this.scene_framebuffer, this.scene_texture, this.scene_depth] = this.createSceneFramebuffer(this.viewport);
+        this.room.resize(this.spec.room_spec);
+        this.painting.resize();
+        this.model.resize();
+        this.blit.resize();
+        this.glass_text.resize();
     }
 
     public async createFontAtlas(atlas_path: string, image_path: string) {

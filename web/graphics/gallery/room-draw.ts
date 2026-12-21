@@ -60,6 +60,13 @@ export class RoomDraw {
         ]).then(texture => this.room_texture = texture)
     }
 
+    public resize(room_spec: RoomSpec) {
+        Object.assign(this.room_spec, room_spec);
+        this.gl.deleteBuffer(this.room_geometry.index);
+        this.gl.deleteBuffer(this.room_geometry.vertex);
+        this.room_geometry = this.createRoomGeometry(this.room_spec);
+    }
+
     private createRoomGeometry(room_spec: RoomSpec) {
         const gl = this.gl;
 

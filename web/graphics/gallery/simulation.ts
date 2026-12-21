@@ -27,6 +27,35 @@ export class Simulation {
         });
     }
 
+    public resize() {
+        for (const guy of this.guys) {
+            const room = this.scene_spec.room_spec;
+            if (guy.pos[0] < -1.0 * room.width || guy.pos[1] > room.width || guy.pos[2] < -1.0 * room.depth || guy.pos[2] > room.depth) {
+                const spawn_x = this.scene_spec.room_spec.width - 0.5;
+                const spawn_z = this.scene_spec.room_spec.depth - 0.5;
+                guy.pos = vec3.fromValues(
+                    Math.random() * 2.0 * spawn_x - spawn_x,
+                    0.0,
+                    -1.0 * Math.random() * spawn_z
+                );
+            }
+        }
+
+        this.paintings = this.scene_spec.painting_spec.paintings.map((p, i) => {
+            return {
+                image_index: i,
+                ripple_start: null,
+                transform: mat4.fromRotationTranslationScaleOrigin(
+                    mat4.create(),
+                    quat.fromEuler(quat.create(), 0.0, p.orientation[1], 0.0),
+                    p.position,
+                    vec4.fromValues(3.0, 3.0, 3.0, 1.0),
+                    vec4.fromValues(0.0, 0.0, 0.0, 1.0)
+                )
+            }
+        });
+    }
+
     public frame(scene: Scene) {
         scene.paintings = this.paintings;
 

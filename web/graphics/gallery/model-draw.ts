@@ -94,6 +94,10 @@ export class ModelDraw {
         })
     }
 
+    public resize() {
+        
+    }
+
     public frame(scene: Scene, frame_params: FrameParams) {
         const gl = this.gl;
 

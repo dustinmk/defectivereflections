@@ -41,7 +41,7 @@ export class GlassText {
     private sphere_velocity = [0.1, 0.1];
     private text_ubo: WebGLBuffer;
 
-    constructor(private readonly gl: WebGL2RenderingContext, viewport: Viewport) {
+    constructor(private readonly gl: WebGL2RenderingContext, private viewport: Viewport) {
         this.glass_text_program = createProgram(this.gl, {
             vs_source: glass_text_vs,
             fs_source: glass_text_fs,
@@ -64,8 +64,11 @@ export class GlassText {
         gl.bindBuffer(gl.UNIFORM_BUFFER, null);
     }
 
-    public resize(viewport: Viewport) {
-        [this.sdf_framebuffer, this.sdf_framebuffer_tex, this.sdf_framebuffer_depth] = this.createSdfFramebuffer(viewport);
+    public resize() {
+        this.gl.deleteFramebuffer(this.sdf_framebuffer);
+        this.gl.deleteTexture(this.sdf_framebuffer_tex);
+        this.gl.deleteTexture(this.sdf_framebuffer_depth);
+        [this.sdf_framebuffer, this.sdf_framebuffer_tex, this.sdf_framebuffer_depth] = this.createSdfFramebuffer(this.viewport);
     }
 
     private createSdfFramebuffer(viewport: Viewport) {

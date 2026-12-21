@@ -33,6 +33,10 @@ export class BlitQuad {
         });
     }
 
+    public resize() {
+        
+    }
+
     public frame(frame_params: FrameParams, source: WebGLTexture, depth?: WebGLTexture) {
 
         const gl = this.gl;

@@ -66,6 +66,10 @@ export class PaintingDraw {
         createTextureArray(gl, spec.paintings.map(p => p.file_path)).then(texture => this.picture_textures = texture)
     }
 
+    public resize() {
+        
+    }
+
     private createPictureGeometry() {
         const gl = this.gl;
 

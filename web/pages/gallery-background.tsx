@@ -70,7 +70,16 @@ class Gallery {
                     navigate(link);
                 }
             }
-        })
+        });
+
+        const resize_observer = new ResizeObserver(entries => {
+            const new_spec = this.buildSceneSpec(canvas);
+            Object.assign(this.scene_spec, new_spec);
+            this.simulation.resize();
+            this.graphics.resize();
+        });
+
+        resize_observer.observe(document.body);
 
         this.graphics.camera.eye_pos = vec3.fromValues(0.0, 3.0, 0.0);
 
