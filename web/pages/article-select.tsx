@@ -31,14 +31,16 @@ export function ArticleSelect() {
         meta_actions.fetchMeta();
     }, [params.filter_category?.id, params.filter_section?.id]);
 
+    const update = () => {
+        const elem = sidebar_ref.current;
+        if (!elem || elem.getClientRects().length === 0) return;
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const top = Math.max(elem.getBoundingClientRect().top, rem);
+        elem.style.setProperty("--sidebar-top", `${top}px`);
+    };
+
     React.useEffect(() => {
-        const update = () => {
-            const elem = sidebar_ref.current;
-            if (!elem) return;
-            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-            const top = Math.max(elem.getBoundingClientRect().top, rem);
-            elem.style.setProperty("--sidebar-top", `${top}px`);
-        };
+        
         update();
         window.addEventListener("scroll", update, { passive: true });
         window.addEventListener("resize", update);
@@ -47,6 +49,17 @@ export function ArticleSelect() {
             window.removeEventListener("resize", update);
         };
     }, []);
+
+    const sidebar_classes = [
+        "sidebar",
+        current_doc_state.document.id === null ? "sidebar--full" : "sidebar--side",
+        match !== null ? "sidebar--show" : "sidebar--hide",
+        ui_state.hide_article_list ? "sidebar--user-hidden" : "",
+        !show && collapsed && match === null ? "sidebar--gone" : "",
+        !show && collapsed && ui_state.hide_article_list ? "sidebar--user-gone" : ""
+    ].join(" ")
+
+    React.useLayoutEffect(update, [sidebar_classes]);
 
     const [filter_status, setFilterStatus] = React.useState<Status | null>(null);
     const [sort_method, setSortMethod] = React.useState<SortMethod | null>(null);
@@ -90,14 +103,7 @@ export function ArticleSelect() {
         return `/articles/${section === null ? "all" : section.name.toLocaleLowerCase()}/${category === null ? "all" : category.name.toLocaleLowerCase()}`;
     }
 
-    const sidebar_classes = [
-        "sidebar",
-        current_doc_state.document.id === null ? "sidebar--full" : "sidebar--side",
-        match !== null ? "sidebar--show" : "sidebar--hide",
-        ui_state.hide_article_list ? "sidebar--user-hidden" : "",
-        !show && collapsed && match === null ? "sidebar--gone" : "",
-        !show && collapsed && ui_state.hide_article_list ? "sidebar--user-gone" : ""
-    ].join(" ")
+    
 
     return <div className="horiz-layout">
         <div ref={sidebar_ref} className={sidebar_classes} onAnimationEnd={() => !show && setCollapsed(true)}>
