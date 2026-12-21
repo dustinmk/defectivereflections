@@ -105,7 +105,7 @@ export class GlassText {
 
         const text_metrics: TextMetrics[] = [];
         for (let i = 0; i < text_instances.length; i++) {
-            text_metrics.push(computeText(font_atlas, [text_instances[i]], frame_params.viewport));
+            text_metrics.push(computeText(font_atlas, [text_instances[i]], frame_params.viewport, true));
         }
 
         this.sdf_composite_program.use();

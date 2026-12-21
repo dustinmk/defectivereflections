@@ -207,14 +207,14 @@ class Gallery {
                 invert: false,
                 rotation: 0.0,
                 position: vec3.fromValues(1.0, 9.1, -5.9),
-                size: 16.0 * text_multiplier
+                size: 0.4
             },
             {
                 text: "reflections",
                 invert: true,
                 rotation: 0.0,
                 position: vec3.fromValues(1.0, 8.6, -5.9),
-                size: 16.0 * text_multiplier
+                size: 0.4
             }
         ] : [
             {
@@ -222,14 +222,14 @@ class Gallery {
                 invert: false,
                 rotation: 0.0,
                 position: vec3.fromValues(0.0, 5.6, -5.9),
-                size: 24.0 * text_multiplier
+                size: 0.4
             },
             {
                 text: "reflections",
                 invert: true,
                 rotation: 0.0,
                 position: vec3.fromValues(2.0, 5.6, -5.9),
-                size: 24.0 * text_multiplier
+                size: 0.4
             }
         ]).concat(...paintings.map((p, i) => {
                 return {
@@ -237,7 +237,7 @@ class Gallery {
                     invert: false,
                     rotation: painting_pos[i].rotation,
                     position: painting_pos[i].text_pos,
-                    size: 16.0 * text_multiplier
+                    size: 0.4
                 } as TextSpec
             })
         );

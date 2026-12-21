@@ -75,7 +75,7 @@ export interface GlassTextInstance {
     lines: {text: string, invert: boolean}[];
 }
 
-export function computeText(font_atlas: FontAtlas, text_instances: GlassTextInstance[], viewport: Viewport): TextMetrics {
+export function computeText(font_atlas: FontAtlas, text_instances: GlassTextInstance[], viewport: Viewport, world_size = false): TextMetrics {
     if (!font_atlas) {
         return {
             glyph_rects: [],
@@ -112,10 +112,14 @@ export function computeText(font_atlas: FontAtlas, text_instances: GlassTextInst
     for (const text_instance of text_instances) {
         let h_cursor = 0;
         let v_cursor = 0;
-        const em = [
+        const em = world_size
+        ? [
+            0.5 * text_instance.em,
+            0.5 * text_instance.em / max_height
+            //text_instance.em / max_height,
+        ] : [
             text_instance.em * 16 / viewport.width,
             text_instance.em * 16 / viewport.height / max_height
-            //text_instance.em / max_height,
         ];
         let line_widths: number[] = [];
         let total_height = 0;
